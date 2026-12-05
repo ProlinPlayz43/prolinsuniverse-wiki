@@ -1,0 +1,118 @@
+---
+// The two ways to report a bug: Discord (most likely to get a reply) and GitHub (public tracker with status).
+import { Icon } from '@astrojs/starlight/components';
+import { DISCORD_URL, NEW_BUG_URL } from '../lib/links';
+---
+
+<div class="options not-content">
+  <section class="opt discord">
+    <header>
+      <span class="ico"><Icon name="discord" size="1.4rem" /></span>
+      <div>
+        <h3>Discord</h3>
+        <p class="sub">Most likely to be seen and answered</p>
+      </div>
+    </header>
+    <ol>
+      <li>Join the Discord server.</li>
+      <li>Open the <strong>🐞-bugs</strong> channel.</li>
+      <li>
+        Follow the instructions there on how to report bugs and crashes. They're in the message at the very top of the channel
+        (scroll all the way up), or in the <strong>"how to use channel"</strong> section of the channel info.
+      </li>
+    </ol>
+    <a class="pu-btn discord" href={DISCORD_URL} rel="noopener">Join the Discord</a>
+  </section>
+
+  <section class="opt github">
+    <header>
+      <span class="ico"><Icon name="github" size="1.4rem" /></span>
+      <div>
+        <h3>GitHub</h3>
+        <p class="sub">Public tracker, with a status on this page</p>
+      </div>
+    </header>
+    <ol>
+      <li>Sign in to GitHub (a free account is needed).</li>
+      <li>Fill in the form: what happened, your version, and how to make it happen again.</li>
+      <li>Upload your crash report or log file (preferred), or paste it into the form.</li>
+    </ol>
+    <a class="pu-btn primary" href={NEW_BUG_URL} rel="noopener">Open a bug report</a>
+  </section>
+</div>
+
+<style>
+  .options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+    gap: 1rem;
+    margin: 1.5rem 0;
+  }
+  .opt {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    padding: 1.1rem 1.2rem 1.25rem;
+    border: 1px solid var(--pu-line);
+    border-radius: var(--pu-radius);
+    background: linear-gradient(180deg, var(--pu-panel), var(--pu-bg-2));
+  }
+  .opt.discord {
+    border-color: color-mix(in srgb, #5865f2 45%, var(--pu-line));
+    background: radial-gradient(24rem 10rem at 0 0, rgba(88, 101, 242, 0.16), transparent), linear-gradient(180deg, var(--pu-panel), var(--pu-bg-2));
+  }
+  header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .ico {
+    display: grid;
+    place-items: center;
+    width: 2.6rem;
+    height: 2.6rem;
+    border-radius: 0.6rem;
+    background: var(--pu-inset);
+    color: var(--pu-text);
+  }
+  .discord .ico {
+    background: #5865f2;
+    color: #fff;
+  }
+  h3 {
+    margin: 0;
+    color: var(--pu-text);
+    font-family: var(--pu-font-display);
+    font-size: var(--sl-text-xl);
+    font-weight: 600;
+  }
+  .sub {
+    margin: 0;
+    color: var(--pu-muted);
+    font-size: var(--sl-text-sm);
+  }
+  ol {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    margin: 0;
+    padding-inline-start: 1.2rem;
+    color: var(--pu-text-2);
+    font-size: var(--sl-text-sm);
+  }
+  ol strong {
+    color: var(--pu-text);
+  }
+  .pu-btn {
+    align-self: flex-start;
+    margin-top: auto;
+  }
+  .pu-btn.discord {
+    border-color: #5865f2;
+    background: #5865f2;
+    color: #fff;
+  }
+  .pu-btn.discord:hover {
+    background: #6b77f5;
+  }
+</style>

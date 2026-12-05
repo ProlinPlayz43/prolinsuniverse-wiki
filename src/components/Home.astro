@@ -1,129 +1,183 @@
 ---
-// Landing page body. Counts are computed from the data so they never go stale.
-import { site, CURRENT, mobs, items, blocks, biomes, href } from '../lib/data';
+// Home page body (the hero above it is components/overrides/Hero.astro). Counts come from the data.
+import { Image } from 'astro:assets';
+import EntityCard from './EntityCard.astro';
+import { mobs, items, blocks, biomes, href, imageFor, biomeGradient } from '../lib/data';
+import { mobStats } from '../lib/cards';
+import { DISCORD_URL, REPORT_PAGE } from '../lib/links';
 
-const bossCount = mobs.filter((m) => m.boss).length;
+const bosses = mobs.filter((m) => m.boss).sort((a, b) => (b.health ?? 0) - (a.health ?? 0));
 const sections = [
-  { label: 'Mobs', count: mobs.length - bossCount, path: 'mobs', blurb: 'Creatures and monsters, with health, drops and where they spawn.' },
-  { label: 'Bosses', count: bossCount, path: 'bosses', blurb: 'The big fights, and what they drop.' },
-  { label: 'Items', count: items.length, path: 'items', blurb: 'Weapons, tools, armor, food and materials, with recipes.' },
-  { label: 'Blocks', count: blocks.length, path: 'blocks', blurb: 'Ores, building blocks and functional blocks.' },
-  { label: 'Biomes', count: biomes.length, path: 'biomes', blurb: 'The Broken Vein and its biomes, structures and inhabitants.' },
+  { label: 'Mobs', count: mobs.length - bosses.length, path: 'mobs', blurb: 'Creatures and monsters, with health, drops and where they spawn.', img: imageFor('mobs', 'prismoth'), pixel: false },
+  { label: 'Bosses', count: bosses.length, path: 'bosses', blurb: 'The big fights, how hard they hit and what they drop.', img: imageFor('bosses', 'skeleton_lord'), pixel: false, boss: true },
+  { label: 'Items', count: items.length, path: 'items', blurb: 'Weapons, tools, armor, food and materials, with recipes.', img: imageFor('items', 'hecatomb'), pixel: true },
+  { label: 'Blocks', count: blocks.length, path: 'blocks', blurb: 'Ores, building blocks and functional blocks.', img: imageFor('blocks', 'ruby_ore'), pixel: true },
+  { label: 'Biomes', count: biomes.length, path: 'biomes', blurb: 'The Broken Vein dimension: its biomes, structures and mobs.', img: null, pixel: false, gradient: biomeGradient(biomes[0]) },
 ];
-const modrinth = site.modrinthUrl;
 ---
 
-<div class="home">
-  <p class="eyebrow">Version {CURRENT}</p>
-  <h1>{site.modName} Wiki</h1>
-  <p class="lead">
-    A reference for the {site.modName} NeoForge mod. This wiki documents <strong>v{CURRENT}</strong> only.
-  </p>
-  <p class="actions">
-    <a class="btn primary" href={href('mobs')}>Browse mobs</a>
-    <a class="btn" href={href('items')}>Browse items</a>
-    {modrinth && <a class="btn" href={modrinth} rel="noopener">Download on Modrinth</a>}
-  </p>
-
-  <ul class="cards">
+<section class="explore not-content" aria-labelledby="explore">
+  <h2 id="explore" class="pu-display">Explore</h2>
+  <ul>
     {
       sections.map((s) => (
         <li>
-          <a href={href(s.path)}>
-            <span class="count">{s.count}</span>
-            <span class="label">{s.label}</span>
-            <span class="blurb">{s.blurb}</span>
+          <a href={href(s.path)} class:list={{ boss: s.boss }}>
+            <span class="art" style={s.gradient ? `background:${s.gradient}` : undefined}>
+              {s.img && (s.pixel ? <img src={s.img.src} alt="" width="72" height="72" class="pixel" loading="lazy" /> : <Image src={s.img} alt="" width={260} />)}
+            </span>
+            <span class="text">
+              <span class="count pu-display">{s.count}</span>
+              <span class="label">{s.label}</span>
+              <span class="blurb">{s.blurb}</span>
+            </span>
           </a>
         </li>
       ))
     }
   </ul>
+</section>
 
-  <p class="wiki-muted note">
-    This is an unofficial reference. Facts are read from the mod itself; anything not in v{CURRENT} is deliberately left out. See the <a href={href('changelog')}>changelog</a> for version history.
+<section class="not-content" aria-labelledby="bosses">
+  <div class="head">
+    <h2 id="bosses" class="pu-display">The bosses</h2>
+    <a href={href('bosses')}>All bosses →</a>
+  </div>
+  <ul class="pu-grid fit">
+    {bosses.map((b) => <EntityCard href={href(`bosses/${b.id}`)} name={b.name} kind="bosses" id={b.id} boss stats={mobStats(b)} />)}
+  </ul>
+</section>
+
+<section class="report not-content" aria-labelledby="report">
+  <div>
+    <h2 id="report" class="pu-display">Found a bug or a crash?</h2>
+    <p>Report it on Discord or GitHub. Reports filed on GitHub get a status on this wiki, so you can see when a fix is being worked on and when it's done.</p>
+  </div>
+  <p class="actions">
+    <a class="pu-btn primary" href={REPORT_PAGE()}>Report a bug</a>
+    <a class="pu-btn discord" href={DISCORD_URL} rel="noopener">Join the Discord</a>
   </p>
-</div>
+</section>
 
 <style>
-  .home {
-    max-width: 60rem;
-    margin: 0 auto;
-    padding: 1rem 0 3rem;
+  section {
+    margin-top: 3rem;
   }
-  .eyebrow {
-    margin: 0;
-    color: var(--sl-color-accent-high);
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    font-size: var(--sl-text-sm);
+  h2 {
+    margin: 0 0 1rem;
+    color: var(--pu-text);
+    font-size: var(--sl-text-2xl);
   }
-  h1 {
-    margin: 0.25rem 0 0.5rem;
-    font-size: clamp(2rem, 6vw, 3.2rem);
-    line-height: 1.1;
-  }
-  .lead {
-    font-size: var(--sl-text-lg);
-    color: var(--sl-color-gray-2);
-    max-width: 40rem;
-  }
-  .actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.6rem;
-    margin: 1.25rem 0 2rem;
-  }
-  .btn {
-    padding: 0.55rem 1.1rem;
-    border: 1px solid var(--sl-color-accent);
-    border-radius: 0.5rem;
-    color: var(--sl-color-text-accent);
-    text-decoration: none;
-    font-weight: 600;
-  }
-  .btn.primary {
-    background: var(--sl-color-accent);
-    color: var(--sl-color-black);
-  }
-  .cards {
+  .explore ul {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
-    gap: 0.8rem;
+    grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr));
+    gap: 0.85rem;
     margin: 0;
     padding: 0;
     list-style: none;
   }
-  .cards a {
+  .explore a {
     display: flex;
     flex-direction: column;
-    gap: 0.15rem;
     height: 100%;
-    padding: 1rem;
-    border: 1px solid var(--sl-color-hairline);
-    border-radius: 0.6rem;
-    background: var(--sl-color-bg-nav);
-    color: var(--sl-color-text);
+    border: 1px solid var(--pu-line);
+    border-radius: var(--pu-radius);
+    background: linear-gradient(180deg, var(--pu-panel), var(--pu-bg-2));
+    color: var(--pu-text-2);
     text-decoration: none;
+    overflow: hidden;
+    transition: transform 0.2s var(--pu-ease), border-color 0.2s, box-shadow 0.2s;
   }
-  .cards a:hover {
-    border-color: var(--sl-color-accent);
+  .explore a:hover {
+    transform: translateY(-3px);
+    border-color: var(--pu-red);
+    box-shadow: 0 14px 30px -18px rgba(229, 72, 77, 0.8);
+  }
+  .explore a.boss:hover {
+    border-color: var(--pu-gold);
+    box-shadow: 0 14px 30px -18px rgba(240, 181, 74, 0.8);
+  }
+  .art {
+    display: grid;
+    place-items: center;
+    height: 7.5rem;
+    background: radial-gradient(closest-side, rgba(229, 72, 77, 0.18), transparent), var(--pu-inset);
+    border-bottom: 1px solid var(--pu-line);
+    overflow: hidden;
+  }
+  .art :global(img) {
+    max-height: 100%;
+    width: auto;
+    transition: transform 0.35s var(--pu-ease);
+  }
+  .art img.pixel {
+    width: 72px;
+    image-rendering: pixelated;
+  }
+  .explore a:hover .art :global(img) {
+    transform: scale(1.08);
+  }
+  .text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    padding: 0.8rem 0.9rem 1rem;
   }
   .count {
+    color: var(--pu-red-hi);
     font-size: 2rem;
-    font-weight: 800;
     line-height: 1;
-    color: var(--sl-color-accent-high);
+  }
+  .boss .count {
+    color: var(--pu-gold);
   }
   .label {
+    color: var(--pu-text);
     font-weight: 700;
   }
   .blurb {
-    color: var(--sl-color-gray-2);
+    color: var(--pu-muted);
     font-size: var(--sl-text-sm);
+    line-height: 1.45;
   }
-  .note {
-    margin-top: 2rem;
-    font-size: var(--sl-text-sm);
+  .fit {
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  }
+  .head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+  .head a {
+    color: var(--pu-red-hi);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .head a:hover {
+    text-decoration: underline;
+  }
+  .report {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    margin-bottom: 1rem;
+    padding: 1.5rem;
+    border: 1px solid color-mix(in srgb, var(--pu-red) 40%, var(--pu-line));
+    border-radius: var(--pu-radius);
+    background: radial-gradient(30rem 12rem at 0% 0%, rgba(229, 72, 77, 0.16), transparent), var(--pu-panel);
+  }
+  .report h2 {
+    margin-bottom: 0.4rem;
+  }
+  .report p {
+    max-width: 34rem;
+    margin: 0;
+  }
+  .report .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
   }
 </style>

@@ -2,18 +2,18 @@
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import Infobox from '../../components/Infobox.astro';
 import ObtainSections from '../../components/ObtainSections.astro';
-import { blocks, descriptions, ref, fmt } from '../../lib/data';
+import ItemLink from '../../components/ItemLink.astro';
+import EntityCard from '../../components/EntityCard.astro';
+import { blocks, descriptions, fmt, href, blockGroupLabel, BLOCK_GROUPS } from '../../lib/data';
 
 export function getStaticPaths() {
   return blocks.map((block) => ({ params: { id: block.slug }, props: { block } }));
 }
 const { block } = Astro.props;
 
-const GROUP: Record<string, string> = { ore: 'Ore', metal: 'Metal block', natural: 'Natural block', wood: 'Wood block', functional: 'Functional block', other: 'Block' };
 const description: string | undefined = (descriptions.blocks as Record<string, string>)[block.id];
 
 const rows = [
-  { label: 'Type', value: GROUP[block.group] ?? 'Block' },
   { label: 'Hardness', value: block.hardness != null ? fmt(block.hardness) : null },
   { label: 'Blast resistance', value: block.blastResistance != null ? fmt(block.blastResistance) : null },
   { label: 'Requires tool', value: block.requiresTool ? 'Yes' : null },
@@ -23,6 +23,11 @@ const rows = [
 ];
 
 const drops: any[] = block.drops ?? [];
+const related = blocks
+  .filter((b) => b.group === block.group && b.id !== block.id)
+  .sort((a, b) => a.name.localeCompare(b.name))
+  .slice(0, 8);
+const groupPlural = BLOCK_GROUPS.find((g) => g[0] === block.group)?.[1] ?? 'Blocks';
 ---
 
 <StarlightPage
@@ -32,25 +37,66 @@ const drops: any[] = block.drops ?? [];
     tableOfContents: false,
   }}
 >
-  <Infobox title={block.name} kind="blocks" id={block.id} ratio="1 / 1" pixelated rows={rows} since={block.since} />
-  {description && <p>{description}</p>}
+  <Infobox title={block.name} kind="blocks" id={block.id} ratio="1 / 1" pixelated rows={rows} since={block.since}>
+    <Fragment slot="badges"><span class="pu-chip">{blockGroupLabel(block.group)}</span></Fragment>
+  </Infobox>
+  {description && <p class="lead">{description}</p>}
   {
     drops.length > 0 && (
       <>
         <h2 id="drops">Drops</h2>
-        <ul>
-          {drops.map((d) => {
-            const r = ref(d.item);
-            return (
-              <li>
-                {r.href ? <a href={r.href}>{r.name}</a> : r.name}
-                {d.notes?.length ? <span class="wiki-muted"> ({d.notes.join(', ')})</span> : null}
-              </li>
-            );
-          })}
+        <ul class="drops not-content">
+          {drops.map((d) => (
+            <li>
+              <ItemLink id={d.item} />
+              {d.notes?.length ? <span class="wiki-muted">{d.notes.join(', ')}</span> : null}
+            </li>
+          ))}
         </ul>
       </>
     )
   }
   <ObtainSections entry={block} kind="blocks" />
+  {
+    related.length > 0 && (
+      <>
+        <h2 id="related">More {groupPlural.toLowerCase()}</h2>
+        <ul class="pu-grid tight not-content" data-pagefind-ignore>
+          {related.map((b) => (
+            <EntityCard href={href(`blocks/${b.slug}`)} name={b.name} kind="blocks" id={b.id} ratio="1 / 1" pixel />
+          ))}
+        </ul>
+      </>
+    )
+  }
 </StarlightPage>
+
+<style>
+  .lead {
+    font-size: var(--sl-text-lg);
+    color: var(--pu-text-2);
+  }
+  .drops {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    margin: 0.75rem 0;
+    padding: 0;
+    list-style: none;
+  }
+  .drops li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.3rem 0.75rem;
+    margin: 0;
+    padding: 0.45rem 0.7rem;
+    border: 1px solid var(--pu-line);
+    border-radius: var(--pu-radius-sm);
+    background: var(--pu-panel);
+    font-size: var(--sl-text-sm);
+  }
+  .drops :global(a) {
+    color: var(--pu-red-hi);
+  }
+</style>

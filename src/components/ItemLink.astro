@@ -1,0 +1,22 @@
+---
+// An item/block name with its icon, linked when the thing has a page on this wiki.
+// `id` is namespaced ("prolinsuniverse:ruby", "minecraft:bone", "#c:ingots").
+import { ref, iconFor } from '../lib/data';
+const { id, count } = Astro.props as { id: string; count?: number | string };
+const r = ref(id);
+const icon = iconFor(id);
+---
+
+{
+  r.href ? (
+    <a class="pu-ilink" href={r.href}>
+      {icon && <img class:list={['pu-icon', { pixel: !icon.model }]} src={icon.img.src} alt="" width="24" height="24" loading="lazy" decoding="async" />}
+      <span>{count != null && `${count}× `}{r.name}</span>
+    </a>
+  ) : (
+    <span class="pu-ilink">
+      {icon && <img class:list={['pu-icon', { pixel: !icon.model }]} src={icon.img.src} alt="" width="24" height="24" loading="lazy" decoding="async" />}
+      <span>{count != null && `${count}× `}{r.name}</span>
+    </span>
+  )
+}

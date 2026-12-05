@@ -1,0 +1,92 @@
+name: Bug or crash report
+description: Something broke or crashed in Prolins Universe.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! This report shows up on the [wiki's bug list](https://prolinplayz43.github.io/prolinsuniverse-wiki/report-a-bug/) with a status, so you can see when it's being worked on.
+
+        > [!WARNING]
+        > **Everything posted here is public, and logs can contain your username and folder paths** (like `C:\Users\YourName\...`).
+        > If you'd rather not share those, open the log in a text editor and replace them (for example with `USER`) before uploading.
+
+        Prefer Discord? Report it in the **🐞-bugs** channel instead: https://discord.gg/e8JgrUKj6b
+  - type: dropdown
+    id: version
+    attributes:
+      label: Mod version
+      description: The Prolins Universe version you were playing.
+      options:
+        - "0.0.2"
+        - "0.0.1"
+        - Other or not sure
+      default: 0
+    validations:
+      required: true
+  - type: input
+    id: loader
+    attributes:
+      label: Minecraft and NeoForge version
+      placeholder: "e.g. Minecraft 1.21.1, NeoForge 21.1.x"
+    validations:
+      required: false
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What kind of problem is it?
+      options:
+        - The game crashed
+        - A bug or glitch (no crash)
+        - Only happens on a server or in multiplayer
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What were you doing when the bug or crash happened, and what did you expect to happen instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to make it happen again
+      description: Optional, but it helps a lot.
+      value: |
+        1.
+        2.
+        3.
+    validations:
+      required: false
+  - type: upload
+    id: log-file
+    attributes:
+      label: Crash report or log file (preferred)
+      description: Drag in the newest file from `crash-reports/` after a crash, or `logs/latest.log` for anything else.
+    validations:
+      required: false
+      accept: ".log,.txt,.gz,.zip,.png,.jpg,.mp4"
+  - type: textarea
+    id: log-paste
+    attributes:
+      label: Or paste the log here
+      description: Only if you can't upload the file.
+    validations:
+      required: false
+  - type: textarea
+    id: mods
+    attributes:
+      label: Other mods installed
+      description: Optional. A list or the modpack name helps track down conflicts.
+    validations:
+      required: false
+  - type: checkboxes
+    id: public
+    attributes:
+      label: Before you submit
+      options:
+        - label: I understand this report and anything attached to it are public.
+          required: true

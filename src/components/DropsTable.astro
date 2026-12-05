@@ -1,7 +1,8 @@
 ---
 // Drop table from the mod's ModEntityDrops setup (plus hand-verified special drops from the config).
+import ItemLink from './ItemLink.astro';
 import { resolveMob } from '../lib/mob';
-import { ref, fmt, pct } from '../lib/data';
+import { fmt, pct } from '../lib/data';
 
 const { mob: fm } = Astro.props as { mob: any };
 const m = resolveMob(fm);
@@ -12,7 +13,7 @@ const chance = (d: any) => d.chanceText ?? (d.chance >= 1 ? 'Always' : pct(d.cha
 
 {
   drops.length ? (
-    <table class="wiki-table">
+    <table class="wiki-table drops">
       <thead>
         <tr><th>Drop</th><th>Amount</th><th>Chance</th></tr>
       </thead>
@@ -20,32 +21,51 @@ const chance = (d: any) => d.chanceText ?? (d.chance >= 1 ? 'Always' : pct(d.cha
         {drops.map((d) => (
           <tr>
             <td>
-              {d.items.map((id: string, i: number) => {
-                const r = ref(id);
-                return (
+              <span class="items">
+                {d.items.map((id: string, i: number) => (
                   <>
-                    {i > 0 && (d.oneOf ? ' or ' : ', ')}
-                    {r.href ? <a href={r.href}>{r.name}</a> : r.name}
+                    {i > 0 && <span class="wiki-muted">{d.oneOf ? 'or' : ','}</span>}
+                    <ItemLink id={id} />
                   </>
-                );
-              })}
-              {d.oneOf && d.items.length > 1 && <div class="wiki-muted"><small>one of these, picked at random</small></div>}
+                ))}
+              </span>
+              {d.oneOf && d.items.length > 1 && <small class="note">One of these, picked at random.</small>}
               {d.cooked && (
-                <div class="wiki-muted">
-                  <small>
-                    drops <a href={ref(d.cooked).href ?? '#'}>{ref(d.cooked).name}</a> instead if it dies while on fire
-                  </small>
-                </div>
+                <small class="note">
+                  Drops <ItemLink id={d.cooked} /> instead if it dies while on fire.
+                </small>
               )}
-              {d.note && <div class="wiki-muted"><small>{d.note}</small></div>}
+              {d.note && <small class="note">{d.note}</small>}
             </td>
-            <td>{amount(d)}</td>
-            <td>{chance(d)}</td>
+            <td class="num">{amount(d)}</td>
+            <td class:list={['num', { always: chance(d) === 'Always' }]}>{chance(d)}</td>
           </tr>
         ))}
       </tbody>
     </table>
   ) : (
-    <p class="wiki-muted">No drops recorded for this mob.</p>
+    <p class="pu-empty">No drops recorded for this mob.</p>
   )
 }
+
+<style>
+  .items {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.3rem 0.5rem;
+  }
+  .note {
+    display: block;
+    margin-top: 0.2rem;
+    color: var(--pu-muted);
+  }
+  .num {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .always {
+    color: var(--pu-green);
+    font-weight: 600;
+  }
+</style>

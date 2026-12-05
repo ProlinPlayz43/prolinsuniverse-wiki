@@ -1,0 +1,52 @@
+---
+// The one card used everywhere: index grids, home page, "related" rows.
+import ImagePlaceholder from './ImagePlaceholder.astro';
+
+interface Chip { label: string; color?: string }
+interface Stat { label?: string; value: string | number }
+interface Props {
+  href: string;
+  name: string;
+  kind: 'mobs' | 'bosses' | 'items' | 'blocks' | 'biomes';
+  id: string;
+  ratio?: string;
+  pixel?: boolean; // item / block icon
+  iconSize?: number;
+  chips?: Chip[];
+  stats?: Stat[];
+  blurb?: string;
+  boss?: boolean;
+  gradient?: string;
+  data?: Record<string, string | number | undefined>;
+}
+const { href, name, kind, id, ratio = '4 / 3', pixel = false, iconSize = 96, chips = [], stats = [], blurb, boss = false, gradient, data = {} } = Astro.props;
+const attrs = Object.fromEntries(Object.entries(data).filter(([, v]) => v !== undefined).map(([k, v]) => [`data-${k}`, String(v)]));
+---
+
+<li data-card data-name={name.toLowerCase()} {...attrs}>
+  <a class:list={['pu-card', { boss }]} href={href}>
+    <div class="pu-card__art" style={`--ratio:${ratio}`}>
+      <ImagePlaceholder kind={kind} id={id} alt={name} ratio={ratio} pixelated={pixel} size={pixel ? iconSize : undefined} width={pixel ? 160 : 400} small gradient={gradient} />
+    </div>
+    <div class="pu-card__body">
+      <span class="pu-card__name">{name}</span>
+      {chips.length > 0 && (
+        <span class="pu-card__chips">
+          {chips.map((c) => (
+            <span class="pu-chip" style={c.color ? `--c:${c.color}` : undefined}>{c.label}</span>
+          ))}
+        </span>
+      )}
+      {blurb && <span class="pu-card__blurb">{blurb}</span>}
+      {stats.length > 0 && (
+        <span class="pu-card__stats">
+          {stats.map((s) => (
+            <span>
+              <b>{s.value}</b>{s.label && ` ${s.label}`}
+            </span>
+          ))}
+        </span>
+      )}
+    </div>
+  </a>
+</li>

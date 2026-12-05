@@ -1,9 +1,11 @@
 ---
-// Shared "How to get it / what it is used for" sections for item and block pages.
+// Shared "Obtaining / Used in" sections for item and block pages.
+import { Image } from 'astro:assets';
 import RecipeCard from './RecipeCard.astro';
-import { recipeById, ref, mobHref, mobById, chestName, items, blocks, href } from '../lib/data';
+import ItemLink from './ItemLink.astro';
+import { recipeById, ref, mobHref, mobById, chestName, blocks, href, imageFor } from '../lib/data';
 
-const { entry, kind } = Astro.props as { entry: any; kind: 'items' | 'blocks' };
+const { entry } = Astro.props as { entry: any; kind: 'items' | 'blocks' };
 
 const ORDER = ['crafting_shaped', 'crafting_shapeless', 'smelting', 'blasting'];
 const recipeIds: string[] = [...(entry.recipes ?? [])].sort((a, b) => ORDER.indexOf(recipeById(a)?.type) - ORDER.indexOf(recipeById(b)?.type));
@@ -12,19 +14,9 @@ const chests: string[] = [...new Set<string>(entry.foundIn ?? [])];
 const fromBlocks: string[] = entry.obtainedFromBlocks ?? [];
 
 // "Used in": the distinct results of the recipes that consume this thing.
-const usedResults = new Map<string, { name: string; href: string | null }>();
-for (const rid of entry.usedIn ?? []) {
-  const r = recipeById(rid);
-  if (!r) continue;
-  const x = ref(r.result.id);
-  usedResults.set(x.id, { name: x.name, href: x.href });
-}
-const used = [...usedResults.values()].sort((a, b) => a.name.localeCompare(b.name));
+const used = [...new Set((entry.usedIn ?? []).map((rid: string) => recipeById(rid)?.result.id).filter(Boolean))] as string[];
+used.sort((a, b) => ref(a).name.localeCompare(ref(b).name));
 
-const blockLink = (id: string) => {
-  const b = blocks.find((x) => x.id === id);
-  return b ? { name: b.name, href: href(`blocks/${b.slug}`) } : { name: id, href: null };
-};
 const hasObtain = recipeIds.length || droppedBy.length || chests.length || fromBlocks.length;
 ---
 
@@ -33,37 +25,49 @@ const hasObtain = recipeIds.length || droppedBy.length || chests.length || fromB
     <>
       <h2 id="obtaining">Obtaining</h2>
       {droppedBy.length > 0 && (
-        <p>
-          <strong>Dropped by:</strong>{' '}
-          {droppedBy.map((id, i) => (
-            <>
-              {i > 0 && ', '}
-              <a href={mobHref(id)}>{mobById(id)?.name ?? id}</a>
-            </>
-          ))}
-        </p>
+        <div class="src">
+          <span class="lbl">Dropped by</span>
+          <ul class="chips">
+            {droppedBy.map((id) => {
+              const m = mobById(id);
+              const img = imageFor(m?.boss ? 'bosses' : 'mobs', id);
+              return (
+                <li>
+                  <a class="chip mob" href={mobHref(id)}>
+                    {img && <Image src={img} alt="" width={96} />}
+                    {m?.name ?? id}
+                    {m?.boss && <span class="pu-chip" style="--c:var(--pu-gold)">Boss</span>}
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
       )}
       {fromBlocks.length > 0 && (
-        <p>
-          <strong>Mined from:</strong>{' '}
-          {fromBlocks.map((id, i) => {
-            const b = blockLink(id);
-            return (
-              <>
-                {i > 0 && ', '}
-                {b.href ? <a href={b.href}>{b.name}</a> : b.name}
-              </>
-            );
-          })}
-        </p>
+        <div class="src">
+          <span class="lbl">Mined from</span>
+          <ul class="chips">
+            {fromBlocks.map((id) => (
+              <li class="chip">
+                <ItemLink id={`prolinsuniverse:${blocks.find((b) => b.id === id)?.id ?? id}`} />
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
       {chests.length > 0 && (
-        <p>
-          <strong>Found in chests:</strong> {chests.map(chestName).join(', ')}
-        </p>
+        <div class="src">
+          <span class="lbl">Found in chests</span>
+          <ul class="chips">
+            {chests.map((c) => (
+              <li class="chip">{chestName(c)}</li>
+            ))}
+          </ul>
+        </div>
       )}
       {recipeIds.length > 0 && (
-        <div>
+        <div class="recipes">
           {recipeIds.map((id) => (
             <RecipeCard id={id} />
           ))}
@@ -75,15 +79,73 @@ const hasObtain = recipeIds.length || droppedBy.length || chests.length || fromB
 {
   used.length > 0 && (
     <>
-      <h2 id="used-in">Used in</h2>
-      <p>
-        {used.map((u, i) => (
-          <>
-            {i > 0 && ', '}
-            {u.href ? <a href={u.href}>{u.name}</a> : u.name}
-          </>
+      <h2 id="used-in">Used to craft</h2>
+      <ul class="chips not-content">
+        {used.map((u) => (
+          <li class="chip">
+            <ItemLink id={u} />
+          </li>
         ))}
-      </p>
+      </ul>
     </>
   )
 }
+
+<style>
+  .src {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    margin: 0.75rem 0;
+  }
+  .lbl {
+    min-width: 7.5rem;
+    color: var(--pu-muted);
+    font-size: var(--sl-text-xs);
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin: 0.5rem 0 !important;
+    padding: 0;
+    list-style: none;
+  }
+  .chips > li {
+    margin: 0 !important;
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.25rem 0.65rem 0.25rem 0.35rem;
+    border: 1px solid var(--pu-line);
+    border-radius: var(--pu-radius-sm);
+    background: var(--pu-panel);
+    color: var(--pu-text-2);
+    font-size: var(--sl-text-sm);
+    text-decoration: none;
+    transition: border-color 0.15s, background-color 0.15s;
+  }
+  .chip:hover,
+  .chip:has(a:hover) {
+    border-color: var(--pu-red);
+    background: var(--pu-panel-2);
+  }
+  .chip :global(a) {
+    color: var(--pu-text);
+    text-decoration: none;
+  }
+  .chip.mob img {
+    width: 2.4rem;
+    height: 1.8rem;
+    object-fit: contain;
+  }
+  .recipes {
+    margin-top: 1rem;
+  }
+</style>

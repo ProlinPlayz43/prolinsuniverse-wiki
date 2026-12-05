@@ -1,0 +1,56 @@
+---
+// Site footer (Starlight's own footer only held pagination / edit links, which this wiki does not use).
+import { site, CURRENT, href } from '../../lib/data';
+import { DISCORD_URL, REPO_URL, REPORT_PAGE } from '../../lib/links';
+---
+
+<footer class="pu-footer not-content" data-pagefind-ignore>
+  <div class="brand">
+    <span class="name">{site.modName}</span>
+    <span class="wiki-muted">Wiki for v{CURRENT}. Facts are extracted from the mod's code for this version.</span>
+  </div>
+  <nav aria-label="Footer">
+    <a href={REPORT_PAGE()}>Report a bug</a>
+    <a href={href('changelog')}>Changelog</a>
+    {site.modrinthUrl && <a href={site.modrinthUrl} rel="noopener">Modrinth</a>}
+    <a href={DISCORD_URL} rel="noopener">Discord</a>
+    <a href={REPO_URL} rel="noopener">GitHub</a>
+  </nav>
+</footer>
+
+<style>
+  .pu-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    margin-top: 4rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--pu-line);
+    font-size: var(--sl-text-sm);
+  }
+  .brand {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+  .name {
+    color: var(--pu-text);
+    font-family: var(--pu-font-display);
+    font-weight: 600;
+  }
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.1rem;
+  }
+  nav a {
+    color: var(--pu-muted);
+    text-decoration: none;
+    transition: color 0.15s;
+  }
+  nav a:hover {
+    color: var(--pu-text);
+  }
+</style>

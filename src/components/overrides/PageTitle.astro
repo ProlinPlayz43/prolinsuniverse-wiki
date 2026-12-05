@@ -1,0 +1,51 @@
+---
+// Starlight's page title plus a small "section / category" line above it on detail pages,
+// e.g. "Items / Weapon" above "Ruby Sword", so readers always know where they are.
+import { crumbsFor } from '../../lib/crumbs';
+const title = Astro.locals.starlightRoute.entry.data.title;
+const crumbs = crumbsFor(Astro.url.pathname);
+---
+
+{
+  crumbs && (
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a href={crumbs.section.href}>{crumbs.section.label}</a>
+      {crumbs.sub && (
+        <>
+          <span aria-hidden="true">/</span>
+          <span>{crumbs.sub}</span>
+        </>
+      )}
+    </nav>
+  )
+}
+<h1 id="_top">{title}</h1>
+
+<style>
+  .crumbs {
+    display: flex;
+    gap: 0.45rem;
+    margin-top: 0.75rem;
+    color: var(--pu-dim);
+    font-size: var(--sl-text-xs);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .crumbs a {
+    color: var(--pu-red-hi);
+    text-decoration: none;
+  }
+  .crumbs a:hover {
+    text-decoration: underline;
+  }
+  .crumbs + h1 {
+    margin-top: 0.25rem;
+  }
+  h1 {
+    margin-top: 1rem;
+    font-size: clamp(2rem, 4vw, var(--sl-text-h1));
+    line-height: var(--sl-line-height-headings);
+    color: var(--pu-text);
+  }
+</style>

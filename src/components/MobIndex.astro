@@ -1,29 +1,56 @@
 ---
-// Card grid for the Mobs / Bosses index pages. Lists every page in that folder, sorted by tier then name.
+// Card grid for the Mobs / Bosses index pages: every page in that folder, sorted by tier then name,
+// with a filter box, tier chips (mobs) and a sort menu.
 import { getCollection } from 'astro:content';
-import ImagePlaceholder from './ImagePlaceholder.astro';
-import TierBadge from './TierBadge.astro';
-import { href, mobById, fmt } from '../lib/data';
+import EntityCard from './EntityCard.astro';
+import FilterBar from './FilterBar.astro';
+import { href, mobById } from '../lib/data';
+import { mobStats } from '../lib/cards';
 
 const { kind } = Astro.props as { kind: 'mobs' | 'bosses' };
+const boss = kind === 'bosses';
 const entries = (await getCollection('docs'))
   .filter((e) => e.id.startsWith(`${kind}/`) && !/\/index$/.test(e.id) && e.data.mob)
-  .map((e) => ({ e, facts: mobById(e.data.mob!.id) }))
-  .sort((a, b) => (a.e.data.mob!.tier ?? 9) - (b.e.data.mob!.tier ?? 9) || a.e.data.title.localeCompare(b.e.data.title));
+  .map((e) => ({ e, fm: e.data.mob!, facts: mobById(e.data.mob!.id) }))
+  .sort((a, b) => (a.fm.tier ?? 9) - (b.fm.tier ?? 9) || a.e.data.title.localeCompare(b.e.data.title));
+
+const tiers = [1, 2, 3, 4, 5]
+  .map((t) => ({ value: String(t), label: `Tier ${t}`, count: entries.filter((x) => x.fm.tier === t).length }))
+  .filter((t) => t.count > 0);
+const target = `${kind}-grid`;
 ---
 
-<ul class="wiki-grid">
-  {
-    entries.map(({ e, facts }) => (
-      <li>
-        <a class="wiki-card" href={href(e.id)}>
-          <ImagePlaceholder kind={kind} id={e.data.mob!.id} alt={e.data.title} ratio="1 / 1" width={320} small />
-          <span class="wiki-card__name">{e.data.title}</span>
-          <span><TierBadge tier={e.data.mob!.tier} boss={kind === 'bosses'} /></span>
-          {facts?.health != null && <span class="wiki-card__meta">{fmt(e.data.mob!.health ?? facts.health)} HP</span>}
-          {e.data.mob!.summary && <span class="wiki-card__meta">{e.data.mob!.summary}</span>}
-        </a>
-      </li>
-    ))
-  }
-</ul>
+<FilterBar
+  target={target}
+  placeholder={`Filter ${entries.length} ${kind}…`}
+  total={entries.length}
+  groups={boss ? [] : tiers}
+  sorts={[
+    { value: 'default', label: 'Tier' },
+    { value: 'hp:desc', label: 'Health (high first)' },
+    { value: 'hp:asc', label: 'Health (low first)' },
+    { value: 'dmg:desc', label: 'Damage' },
+    { value: 'name', label: 'Name' },
+  ]}
+/>
+
+<div id={target} class="not-content">
+  <ul class:list={['pu-grid', { wide: boss }]} data-filter-list>
+    {
+      entries.map(({ e, fm, facts }) => (
+        <EntityCard
+          href={href(e.id)}
+          name={e.data.title}
+          kind={kind}
+          id={fm.id}
+          boss={boss}
+          chips={[...(boss ? [{ label: 'Boss', color: 'var(--pu-gold)' }] : []), ...(fm.tier ? [{ label: `Tier ${fm.tier}`, color: `var(--tier-${fm.tier})` }] : [])]}
+          blurb={fm.summary || undefined}
+          stats={mobStats(facts, fm)}
+          data={{ group: fm.tier, hp: fm.health ?? facts?.health ?? undefined, dmg: fm.attackDamage ?? facts?.attackDamage ?? undefined }}
+        />
+      ))
+    }
+  </ul>
+  <p class="pu-empty" data-filter-empty hidden>Nothing matches that filter.</p>
+</div>

@@ -1,0 +1,43 @@
+---
+title: Report a bug
+description: How to report a bug or crash in Prolins Universe, and the status of every reported bug.
+tableOfContents:
+  maxHeadingLevel: 2
+---
+import { Aside } from '@astrojs/starlight/components';
+import ReportOptions from '../../components/ReportOptions.astro';
+import BugList from '../../components/BugList.astro';
+
+Something broke or crashed? Report it in either place below. Discord is where reports are most likely to be seen and answered,
+but either is fine: both are checked for bugs and crashes before every update.
+
+<ReportOptions />
+
+## What to include
+
+- **What happened**, and what you were doing when it happened.
+- **What you expected** to happen instead.
+- **Your versions:** the Prolins Universe version, plus Minecraft and NeoForge.
+- **Other mods** you have installed, or the modpack name.
+- **The crash report or log file.** Uploading the file is preferred over pasting it.
+
+## Finding your log
+
+- **After a crash:** open the `crash-reports` folder and take the newest `crash-<date>-client.txt` (or `-server.txt` on a server).
+- **For anything else:** take `logs/latest.log`. It's replaced the next time you start the game, so grab it before relaunching.
+- **Where the folders are:** in your launcher, use the instance's *Open folder* option. For the vanilla launcher on Windows,
+  paste `%APPDATA%\.minecraft` into the File Explorer address bar.
+
+<Aside type="caution" title="Logs can contain your username and folder paths">
+Your PC username often appears in file paths (like `C:\Users\YourName\...`) and your Minecraft username appears in the log.
+Everything posted on GitHub is public. If you'd rather not share those, open the file in a text editor and replace them
+(for example with `USER`) before uploading.
+</Aside>
+
+## Reported bugs
+
+Every bug reported on GitHub, newest first. Hover over or tap a dot to see its status:
+red means the mod creator hasn't seen the report yet, orange means a fix is being worked on, and green means it's fixed.
+The list refreshes a minute or two after a report changes.
+
+<BugList />

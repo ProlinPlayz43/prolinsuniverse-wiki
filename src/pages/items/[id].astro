@@ -2,43 +2,51 @@
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import Infobox from '../../components/Infobox.astro';
 import ObtainSections from '../../components/ObtainSections.astro';
-import { items, descriptions, fmt, prettify } from '../../lib/data';
+import EntityCard from '../../components/EntityCard.astro';
+import { items, descriptions, fmt, prettify, href, itemKindLabel, flatIconFor, ITEM_KINDS } from '../../lib/data';
+import { RARITY_COLOR, itemStats } from '../../lib/cards';
 
 export function getStaticPaths() {
   return items.map((item) => ({ params: { id: item.slug }, props: { item } }));
 }
 const { item } = Astro.props;
 
-const KIND: Record<string, string> = { weapon: 'Weapon', tool: 'Tool', armor: 'Armor', food: 'Food', material: 'Material', misc: 'Item' };
 const EFFECT: Record<string, string> = { Confusion: 'Nausea', 'Movement Speed': 'Speed' };
 const description: string | undefined = (descriptions.items as Record<string, string>)[item.id];
+// items with a 3D model: the page shows the in-hand model (as in game), the flat texture is its inventory icon
+const invIcon = flatIconFor('items', item.id);
 
 const food = item.food;
 const armor = item.armor;
 const rows = [
-  { label: 'Type', value: KIND[item.kind] ?? 'Item' },
-  { label: 'Rarity', value: item.rarity },
-  { label: 'Max stack', value: item.stackSize && item.stackSize !== 64 ? item.stackSize : null },
-  { label: 'Attack damage', value: item.attackDamage != null ? `${fmt(item.attackDamage)}` : null },
-  { label: 'Attack speed', value: item.attackSpeed != null ? `${fmt(item.attackSpeed)} / s` : null },
-  { label: 'Extra reach', value: item.reach ? `+${fmt(item.reach)} blocks` : null },
-  { label: 'Always enchanted', value: item.alwaysEnchanted },
+  { label: 'Attack damage', value: item.attackDamage != null ? fmt(item.attackDamage) : null },
+  { label: 'Attack speed', value: item.attackSpeed != null ? fmt(item.attackSpeed) : null, hint: item.attackSpeed != null ? 'per second' : null },
+  { label: 'Extra reach', value: item.reach ? `+${fmt(item.reach)}` : null, hint: item.reach ? 'blocks' : null },
+  { label: 'Always enchanted', value: item.alwaysEnchanted, wide: true },
   { label: 'Mining speed', value: item.kind === 'tool' && item.miningSpeed != null ? fmt(item.miningSpeed) : null },
   { label: 'Durability', value: item.durability },
   { label: 'Tool tier', value: item.tier && item.tier !== item.id ? prettify(item.tier) : null },
   { label: 'Enchantability', value: item.enchantability },
   { label: 'Armor slot', value: armor ? prettify(armor.slot) : null },
   { label: 'Armor points', value: armor ? fmt(armor.defense) : null },
-  { label: 'Armor toughness', value: armor?.toughness ? fmt(armor.toughness) : null },
-  { label: 'Knockback resistance', value: armor?.knockbackResistance ? fmt(armor.knockbackResistance) : null },
-  { label: 'Hunger restored', value: food ? `${fmt(food.nutrition)}` : null },
+  { label: 'Toughness', value: armor?.toughness ? fmt(armor.toughness) : null },
+  { label: 'Knockback resist', value: armor?.knockbackResistance ? fmt(armor.knockbackResistance) : null },
+  { label: 'Hunger', value: food ? fmt(food.nutrition) : null, hint: food ? 'points restored' : null },
   { label: 'Saturation', value: food ? fmt(food.saturation) : null },
   ...(food?.effects ?? []).map((e: any) => ({
     label: 'Effect',
-    value: `${EFFECT[e.effect] ?? e.effect}${e.seconds ? `, ${fmt(e.seconds)}s` : ''}${e.chance < 1 ? ` (${Math.round(e.chance * 100)}% chance)` : ''}`,
+    value: `${EFFECT[e.effect] ?? e.effect}${e.seconds ? `, ${fmt(e.seconds)}s` : ''}`,
+    hint: e.chance < 1 ? `${Math.round(e.chance * 100)}% chance` : null,
   })),
+  { label: 'Max stack', value: item.stackSize && item.stackSize !== 64 ? item.stackSize : null },
   { label: 'Fire resistant', value: item.fireResistant ? 'Yes' : null },
 ];
+
+const related = items
+  .filter((i) => i.kind === item.kind && i.id !== item.id)
+  .sort((a, b) => a.name.localeCompare(b.name))
+  .slice(0, 8);
+const kindPlural = ITEM_KINDS.find((k) => k[0] === item.kind)?.[1] ?? 'Items';
 ---
 
 <StarlightPage
@@ -48,13 +56,97 @@ const rows = [
     tableOfContents: false,
   }}
 >
-  <Infobox title={item.name} kind="items" id={item.id} ratio="1 / 1" pixelated rows={rows} since={item.since} />
-  {description && <p>{description}</p>}
-  {item.tooltip?.length > 0 && (
-    <>
-      <h2 id="in-game-tooltip">In-game tooltip</h2>
-      <ul>{item.tooltip.map((t: string) => <li>{t}</li>)}</ul>
-    </>
-  )}
+  <Infobox title={item.name} kind="items" id={item.id} ratio="1 / 1" pixelated rows={rows} since={item.since} preferModel>
+    <Fragment slot="badges">
+      <span class="pu-chip">{itemKindLabel(item.kind)}</span>
+      {item.rarity && <span class="pu-chip" style={`--c:${RARITY_COLOR[item.rarity] ?? 'var(--rarity-common)'}`}>{item.rarity}</span>}
+    </Fragment>
+    {
+      invIcon && (
+        <div class="inv">
+          <span class="slot"><img src={invIcon.src} alt={`${item.name} inventory icon`} width="32" height="32" /></span>
+          <span><strong>Inventory icon</strong><br />The picture shows the model you hold in your hand.</span>
+        </div>
+      )
+    }
+  </Infobox>
+  {description && <p class="lead">{description}</p>}
+  {
+    item.tooltip?.length > 0 && (
+      <>
+        <h2 id="in-game-tooltip">In-game tooltip</h2>
+        <div class="tooltip not-content">
+          <strong>{item.name}</strong>
+          {item.tooltip.map((t: string) => (
+            <span>{t}</span>
+          ))}
+        </div>
+      </>
+    )
+  }
   <ObtainSections entry={item} kind="items" />
+  {
+    related.length > 0 && (
+      <>
+        <h2 id="related">More {kindPlural.toLowerCase()}</h2>
+        <ul class="pu-grid tight not-content" data-pagefind-ignore>
+          {related.map((i) => (
+            <EntityCard href={href(`items/${i.slug}`)} name={i.name} kind="items" id={i.id} ratio="1 / 1" pixel stats={itemStats(i)} />
+          ))}
+        </ul>
+      </>
+    )
+  }
 </StarlightPage>
+
+<style>
+  .lead {
+    font-size: var(--sl-text-lg);
+    color: var(--pu-text-2);
+  }
+  .tooltip {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    padding: 0.6rem 0.8rem;
+    border: 2px solid #2a0f5e;
+    border-radius: 4px;
+    outline: 2px solid #100516;
+    background: rgba(16, 5, 22, 0.94);
+    font-family: var(--pu-font-display);
+  }
+  .tooltip strong {
+    color: #fff;
+    font-weight: 500;
+  }
+  .tooltip span {
+    color: #a8a8a8;
+  }
+  .inv {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: var(--pu-muted);
+    font-size: var(--sl-text-xs);
+    line-height: 1.4;
+  }
+  .inv strong {
+    color: var(--pu-text-2);
+  }
+  .slot {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border: 1px solid #05080f;
+    border-radius: 3px;
+    background: #1b2438;
+    box-shadow: inset 2px 2px 0 rgba(0, 0, 0, 0.45), inset -2px -2px 0 rgba(255, 255, 255, 0.06);
+  }
+  .slot img {
+    width: 2rem;
+    height: 2rem;
+    image-rendering: pixelated;
+  }
+</style>

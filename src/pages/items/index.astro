@@ -1,17 +1,11 @@
 ---
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
-import ImagePlaceholder from '../../components/ImagePlaceholder.astro';
-import { items, href } from '../../lib/data';
+import EntityCard from '../../components/EntityCard.astro';
+import FilterBar from '../../components/FilterBar.astro';
+import { items, href, ITEM_KINDS } from '../../lib/data';
+import { itemChips, itemStats } from '../../lib/cards';
 
-const GROUPS: [string, string][] = [
-  ['weapon', 'Weapons'],
-  ['tool', 'Tools'],
-  ['armor', 'Armor'],
-  ['food', 'Food'],
-  ['material', 'Materials'],
-  ['misc', 'Other items'],
-];
-const byKind = GROUPS.map(([kind, label]) => ({
+const byKind = ITEM_KINDS.map(([kind, label]) => ({
   kind,
   label,
   list: items.filter((i) => i.kind === kind).sort((a, b) => a.name.localeCompare(b.name)),
@@ -19,23 +13,24 @@ const byKind = GROUPS.map(([kind, label]) => ({
 const headings = byKind.map((g) => ({ depth: 2, slug: g.kind, text: g.label }));
 ---
 
-<StarlightPage frontmatter={{ title: 'Items', description: 'Every item added by Prolins Universe.' }} headings={headings}>
-  <p>{items.length} items. Select one for its stats, recipes and where to find it.</p>
-  {
-    byKind.map((g) => (
-      <>
-        <h2 id={g.kind}>{g.label}</h2>
-        <ul class="wiki-grid">
-          {g.list.map((i) => (
-            <li>
-              <a class="wiki-card" href={href(`items/${i.slug}`)}>
-                <ImagePlaceholder kind="items" id={i.id} alt={i.name} ratio="1 / 1" width={128} pixelated small />
-                <span class="wiki-card__name">{i.name}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </>
-    ))
-  }
+<StarlightPage frontmatter={{ title: 'Items', description: 'Every item added by Prolins Universe: weapons, tools, armor, food and materials.' }} headings={headings}>
+  <p>{items.length} items. Pick one for its stats, recipes and where to find it.</p>
+  <FilterBar target="items-grid" placeholder={`Filter ${items.length} items…`} total={items.length} groups={byKind.map((g) => ({ value: g.kind, label: g.label, count: g.list.length }))} />
+  <div id="items-grid">
+    {
+      byKind.map((g) => (
+        <section data-filter-section>
+          <h2 id={g.kind} class="pu-section-title">
+            {g.label} <span class="count">{g.list.length}</span>
+          </h2>
+          <ul class="pu-grid tight not-content" data-filter-list>
+            {g.list.map((i) => (
+              <EntityCard href={href(`items/${i.slug}`)} name={i.name} kind="items" id={i.id} ratio="1 / 1" pixel chips={itemChips(i).slice(1)} stats={itemStats(i)} data={{ group: g.kind }} />
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+    <p class="pu-empty not-content" data-filter-empty hidden>No items match that filter.</p>
+  </div>
 </StarlightPage>

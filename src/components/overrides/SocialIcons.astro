@@ -1,0 +1,53 @@
+---
+// Header links (also shown at the bottom of the mobile menu): report a bug, Discord, GitHub.
+import { Icon } from '@astrojs/starlight/components';
+import { DISCORD_URL, REPO_URL, REPORT_PAGE } from '../../lib/links';
+---
+
+<a class="report" href={REPORT_PAGE()}>
+  <span class="dot" aria-hidden="true"></span>Report a bug
+</a>
+<a class="icon" href={DISCORD_URL} rel="noopener" title="Discord server">
+  <span class="sr-only">Discord server</span><Icon name="discord" size="1.25rem" />
+</a>
+<a class="icon" href={REPO_URL} rel="noopener" title="Wiki on GitHub">
+  <span class="sr-only">Wiki on GitHub</span><Icon name="github" size="1.25rem" />
+</a>
+
+<style>
+  .report {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.3rem 0.75rem;
+    border: 1px solid var(--pu-line-2);
+    border-radius: 999px;
+    color: var(--pu-text-2);
+    font-size: var(--sl-text-sm);
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: border-color 0.15s, color 0.15s, background-color 0.15s;
+  }
+  .report:hover {
+    border-color: var(--pu-red);
+    background: var(--pu-red-lo);
+    color: var(--pu-text);
+  }
+  .dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--pu-red);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--pu-red) 25%, transparent);
+  }
+  .icon {
+    display: inline-flex;
+    padding: 0.3rem;
+    color: var(--pu-muted);
+    transition: color 0.15s;
+  }
+  .icon:hover {
+    color: var(--pu-text);
+  }
+</style>

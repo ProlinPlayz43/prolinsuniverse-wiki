@@ -3,7 +3,6 @@
     "id": "gecko",
     "name": "Gecko",
     "category": "creature",
-    "className": "GeckoEntity",
     "width": 0.75,
     "height": 0.35,
     "fireImmune": false,
@@ -18,22 +17,15 @@
     "flyingSpeed": null,
     "followRange": 24,
     "knockbackResistance": null,
-    "attributesRaw": {
-      "MAX_HEALTH": 10,
-      "MOVEMENT_SPEED": 0.25,
-      "FOLLOW_RANGE": 24
-    },
     "spawnEgg": "gecko_spawn_egg",
     "spawn": [],
     "drops": [],
-    "review": [],
     "since": "0.0.2"
   },
   {
     "id": "urubithian_guard",
     "name": "Urubithian Guard",
     "category": "creature",
-    "className": "UrubithianGuardEntity",
     "width": 0.8,
     "height": 1.5,
     "fireImmune": false,
@@ -48,13 +40,6 @@
     "flyingSpeed": null,
     "followRange": 24,
     "knockbackResistance": null,
-    "attributesRaw": {
-      "MAX_HEALTH": 24,
-      "MOVEMENT_SPEED": 0.32,
-      "ATTACK_SPEED": 1.25,
-      "ATTACK_DAMAGE": 5,
-      "FOLLOW_RANGE": 24
-    },
     "spawnEgg": "urubithian_guard_spawnegg",
     "spawn": [],
     "drops": [
@@ -91,14 +76,12 @@
         "chance": 0.03
       }
     ],
-    "review": [],
     "since": "0.0.2"
   },
   {
     "id": "urubithian_warrior",
     "name": "Urubithian Warrior",
     "category": "creature",
-    "className": "UrubithianWarriorEntity",
     "width": 1.2,
     "height": 2.35,
     "fireImmune": false,
@@ -113,14 +96,6 @@
     "flyingSpeed": null,
     "followRange": 28,
     "knockbackResistance": null,
-    "attributesRaw": {
-      "MAX_HEALTH": 36,
-      "MOVEMENT_SPEED": 0.26,
-      "ATTACK_SPEED": 0.8,
-      "ATTACK_DAMAGE": 8,
-      "ARMOR": 1.3,
-      "FOLLOW_RANGE": 28
-    },
     "spawnEgg": "urubithian_warrior_spawnegg",
     "spawn": [],
     "drops": [
@@ -165,14 +140,12 @@
         "chance": 0.1
       }
     ],
-    "review": [],
     "since": "0.0.2"
   },
   {
     "id": "vein_skitter",
     "name": "Vein Skitter",
     "category": "creature",
-    "className": "VeinSkitterEntity",
     "width": 1.6,
     "height": 1.8,
     "fireImmune": false,
@@ -187,15 +160,6 @@
     "flyingSpeed": null,
     "followRange": 36,
     "knockbackResistance": null,
-    "attributesRaw": {
-      "MAX_HEALTH": 26,
-      "MOVEMENT_SPEED": 0.56,
-      "ATTACK_SPEED": 1.6,
-      "ATTACK_DAMAGE": 5,
-      "ARMOR": 0.6,
-      "FOLLOW_RANGE": 36,
-      "STEP_HEIGHT": 1
-    },
     "spawnEgg": "vein_skitter_spawnegg",
     "spawn": [
       {
@@ -270,14 +234,12 @@
         "chance": 1
       }
     ],
-    "review": [],
     "since": "0.0.2"
   },
   {
     "id": "urubithian_sentinel",
     "name": "Urubithian Sentinel",
     "category": "creature",
-    "className": "UrubithianSentinelEntity",
     "width": 2.9,
     "height": 5.125,
     "fireImmune": false,
@@ -292,16 +254,6 @@
     "flyingSpeed": null,
     "followRange": 40,
     "knockbackResistance": 1,
-    "attributesRaw": {
-      "MAX_HEALTH": 300,
-      "MOVEMENT_SPEED": 0.22,
-      "ATTACK_SPEED": 0.5,
-      "ATTACK_DAMAGE": 15,
-      "ARMOR": 10,
-      "KNOCKBACK_RESISTANCE": 1,
-      "FOLLOW_RANGE": 40,
-      "STEP_HEIGHT": 1.5
-    },
     "spawnEgg": "urubithian_sentinel_spawnegg",
     "spawn": [],
     "drops": [
@@ -354,14 +306,12 @@
         "chance": 1
       }
     ],
-    "review": [],
     "since": "0.0.2"
   },
   {
     "id": "vein_stalker",
     "name": "Vein Stalker",
     "category": "creature",
-    "className": "VeinStalkerEntity",
     "width": 0.8,
     "height": 2.5,
     "fireImmune": false,
@@ -376,15 +326,6 @@
     "flyingSpeed": null,
     "followRange": 28,
     "knockbackResistance": null,
-    "attributesRaw": {
-      "MAX_HEALTH": 36,
-      "MOVEMENT_SPEED": 0.32,
-      "ATTACK_SPEED": 0.8,
-      "ATTACK_DAMAGE": 8,
-      "ARMOR": 1.3,
-      "FOLLOW_RANGE": 28,
-      "STEP_HEIGHT": 1
-    },
     "spawnEgg": "vein_stalker_spawnegg",
     "spawn": [
       {
@@ -473,14 +414,12 @@
         "chance": 1
       }
     ],
-    "review": [],
     "since": "0.0.2"
   },
   {
     "id": "wailing_wraith",
     "name": "Wailing Wraith",
     "category": "creature",
-    "className": "WailingWraithEntity",
     "width": 0.6,
     "height": 1.7,
     "fireImmune": false,
@@ -495,13 +434,6 @@
     "flyingSpeed": 0.6,
     "followRange": 35,
     "knockbackResistance": null,
-    "attributesRaw": {
-      "MAX_HEALTH": 30,
-      "MOVEMENT_SPEED": 0.28,
-      "FLYING_SPEED": 0.6,
-      "ATTACK_DAMAGE": 2,
-      "FOLLOW_RANGE": 35
-    },
     "spawnEgg": "wailing_wraith_spawnegg",
     "spawn": [],
     "drops": [
@@ -538,14 +470,12 @@
         "chance": 0.25
       }
     ],
-    "review": [],
     "since": "0.0.2"
   },
   {
     "id": "hemaspitter",
     "name": "Hemaspitter",
     "category": "creature",
-    "className": "HemaSpitterEntity",
     "width": 0.6,
     "height": 1.7,
     "fireImmune": false,
@@ -560,15 +490,6 @@
     "flyingSpeed": null,
     "followRange": 28,
     "knockbackResistance": null,
-    "attributesRaw": {
-      "MAX_HEALTH": 36,
-      "MOVEMENT_SPEED": 0.32,
-      "ATTACK_SPEED": 0.8,
-      "ATTACK_DAMAGE": 8,
-      "ARMOR": 1.3,
-      "FOLLOW_RANGE": 28,
-      "STEP_HEIGHT": 1
-    },
     "spawnEgg": "hemaspitter_spawnegg",
     "spawn": [
       {
@@ -620,14 +541,12 @@
         "chance": 0.3
       }
     ],
-    "review": [],
     "since": "0.0.2"
   },
   {
     "id": "vein_ravager",
     "name": "Vein Ravager",
     "category": "creature",
-    "className": "VeinRavagerEntity",
     "width": 1.3,
     "height": 3.2,
     "fireImmune": false,
@@ -642,16 +561,6 @@
     "flyingSpeed": null,
     "followRange": 40,
     "knockbackResistance": 0.6,
-    "attributesRaw": {
-      "MAX_HEALTH": 80,
-      "MOVEMENT_SPEED": 0.35,
-      "ATTACK_SPEED": 1.2,
-      "ATTACK_DAMAGE": 10,
-      "ARMOR": 6,
-      "FOLLOW_RANGE": 40,
-      "STEP_HEIGHT": 1.5,
-      "KNOCKBACK_RESISTANCE": 0.6
-    },
     "spawnEgg": "vein_ravager_spawnegg",
     "spawn": [
       {
@@ -717,14 +626,12 @@
         "chance": 1
       }
     ],
-    "review": [],
     "since": "0.0.2"
   },
   {
     "id": "vein_ripper",
     "name": "Vein Ripper",
     "category": "creature",
-    "className": "VeinRipperEntity",
     "width": 0.9,
     "height": 1.5,
     "fireImmune": false,
@@ -739,13 +646,6 @@
     "flyingSpeed": null,
     "followRange": 32,
     "knockbackResistance": null,
-    "attributesRaw": {
-      "MAX_HEALTH": 18,
-      "MOVEMENT_SPEED": 0.38,
-      "ATTACK_DAMAGE": 4,
-      "ATTACK_SPEED": 1.6,
-      "FOLLOW_RANGE": 32
-    },
     "spawnEgg": "vein_ripper_spawnegg",
     "spawn": [
       {
@@ -819,14 +719,12 @@
         "chance": 0.08
       }
     ],
-    "review": [],
     "since": "0.0.2"
   },
   {
     "id": "storm_caller",
     "name": "Storm Caller",
     "category": "creature",
-    "className": "StormCallerEntity",
     "width": 2.9,
     "height": 7.2,
     "fireImmune": false,
@@ -841,15 +739,6 @@
     "flyingSpeed": 0.6,
     "followRange": 64,
     "knockbackResistance": null,
-    "attributesRaw": {
-      "MAX_HEALTH": 800,
-      "MOVEMENT_SPEED": 0.28,
-      "FLYING_SPEED": 0.6,
-      "ATTACK_DAMAGE": 40,
-      "ARMOR": 1.2,
-      "ARMOR_TOUGHNESS": 1.2,
-      "FOLLOW_RANGE": 64
-    },
     "spawnEgg": null,
     "spawn": [],
     "drops": [
@@ -1048,14 +937,12 @@
         "chance": 0.01
       }
     ],
-    "review": [],
     "since": "0.0.2"
   },
   {
     "id": "skarn",
     "name": "Skarn",
     "category": "creature",
-    "className": "SkarnEntity",
     "width": 1.25,
     "height": 1.2,
     "fireImmune": false,
@@ -1070,13 +957,6 @@
     "flyingSpeed": null,
     "followRange": 24,
     "knockbackResistance": null,
-    "attributesRaw": {
-      "MAX_HEALTH": 24,
-      "MOVEMENT_SPEED": 0.32,
-      "ATTACK_SPEED": 1.25,
-      "ATTACK_DAMAGE": 5,
-      "FOLLOW_RANGE": 24
-    },
     "spawnEgg": "skarn_spawnegg",
     "spawn": [],
     "drops": [
@@ -1121,14 +1001,12 @@
         "chance": 0.03
       }
     ],
-    "review": [],
     "since": "0.0.2"
   },
   {
     "id": "scither",
     "name": "Scither",
     "category": "creature",
-    "className": "ScitherEntity",
     "width": 0.4,
     "height": 0.35,
     "fireImmune": false,
@@ -1143,12 +1021,6 @@
     "flyingSpeed": null,
     "followRange": 16,
     "knockbackResistance": null,
-    "attributesRaw": {
-      "MAX_HEALTH": 6,
-      "MOVEMENT_SPEED": 0.13,
-      "ATTACK_DAMAGE": 2,
-      "FOLLOW_RANGE": 16
-    },
     "spawnEgg": "scither_spawnegg",
     "spawn": [],
     "drops": [
@@ -1200,14 +1072,12 @@
         "special": true
       }
     ],
-    "review": [],
     "since": "0.0.2"
   },
   {
     "id": "ender_skeleton",
     "name": "Ender Skeleton",
     "category": "creature",
-    "className": "EnderSkeletonEntity",
     "width": 0.7,
     "height": 2.1,
     "fireImmune": false,
@@ -1222,12 +1092,6 @@
     "flyingSpeed": null,
     "followRange": 32,
     "knockbackResistance": null,
-    "attributesRaw": {
-      "MAX_HEALTH": 30,
-      "MOVEMENT_SPEED": 0.25,
-      "ATTACK_DAMAGE": 4,
-      "FOLLOW_RANGE": 32
-    },
     "spawnEgg": "ender_skeleton_spawnegg",
     "spawn": [],
     "drops": [
@@ -1280,14 +1144,12 @@
         "chance": 1
       }
     ],
-    "review": [],
     "since": "0.0.2"
   },
   {
     "id": "demonic_eye",
     "name": "Demonic Eye",
     "category": "monster",
-    "className": "DemonicEyeEntity",
     "width": 0.9,
     "height": 0.9,
     "fireImmune": false,
@@ -1302,13 +1164,6 @@
     "flyingSpeed": 0.5,
     "followRange": 35,
     "knockbackResistance": null,
-    "attributesRaw": {
-      "MAX_HEALTH": 30,
-      "MOVEMENT_SPEED": 0.2,
-      "FLYING_SPEED": 0.5,
-      "ATTACK_DAMAGE": 4,
-      "FOLLOW_RANGE": 35
-    },
     "spawnEgg": null,
     "spawn": [
       {
@@ -1355,14 +1210,12 @@
       }
     ],
     "drops": [],
-    "review": [],
     "since": "0.0.2"
   },
   {
     "id": "werebear",
     "name": "Werebear",
     "category": "creature",
-    "className": "WerebearEntity",
     "width": 1.7,
     "height": 2,
     "fireImmune": false,
@@ -1377,15 +1230,6 @@
     "flyingSpeed": null,
     "followRange": 32,
     "knockbackResistance": 0.7,
-    "attributesRaw": {
-      "MAX_HEALTH": 70,
-      "MOVEMENT_SPEED": 0.28,
-      "ATTACK_DAMAGE": 12,
-      "ARMOR": 6,
-      "KNOCKBACK_RESISTANCE": 0.7,
-      "FOLLOW_RANGE": 32,
-      "STEP_HEIGHT": 1
-    },
     "spawnEgg": "werebear_spawnegg",
     "spawn": [],
     "drops": [
@@ -1398,14 +1242,12 @@
         "chance": 1
       }
     ],
-    "review": [],
     "since": "0.0.2"
   },
   {
     "id": "skeleton_lord",
     "name": "Skeleton Lord",
     "category": "monster",
-    "className": "SkeletonLordEntity",
     "width": 1.6,
     "height": 5,
     "fireImmune": true,
@@ -1420,16 +1262,6 @@
     "flyingSpeed": null,
     "followRange": 40,
     "knockbackResistance": 1,
-    "attributesRaw": {
-      "MAX_HEALTH": 700,
-      "ARMOR": 15,
-      "ARMOR_TOUGHNESS": 4,
-      "MOVEMENT_SPEED": 0.25,
-      "ATTACK_DAMAGE": 10,
-      "KNOCKBACK_RESISTANCE": 1,
-      "FOLLOW_RANGE": 40,
-      "STEP_HEIGHT": 1
-    },
     "spawnEgg": "skeleton_lord_spawnegg",
     "spawn": [],
     "drops": [
@@ -1450,14 +1282,12 @@
         "chance": 1
       }
     ],
-    "review": [],
     "since": "0.0.2"
   },
   {
     "id": "flying_skull",
     "name": "Flying Skull",
     "category": "monster",
-    "className": "FlyingSkullEntity",
     "width": 0.6,
     "height": 0.8,
     "fireImmune": false,
@@ -1472,13 +1302,6 @@
     "flyingSpeed": 0.6,
     "followRange": 32,
     "knockbackResistance": null,
-    "attributesRaw": {
-      "MAX_HEALTH": 8,
-      "FLYING_SPEED": 0.6,
-      "MOVEMENT_SPEED": 0.3,
-      "ATTACK_DAMAGE": 4,
-      "FOLLOW_RANGE": 32
-    },
     "spawnEgg": "flying_skull_spawnegg",
     "spawn": [],
     "drops": [
@@ -1491,14 +1314,12 @@
         "chance": 1
       }
     ],
-    "review": [],
     "since": "0.0.2"
   },
   {
     "id": "prismoth",
     "name": "Prismoth",
     "category": "monster",
-    "className": "PrismothEntity",
     "width": 2.9,
     "height": 2.9,
     "fireImmune": false,
@@ -1513,16 +1334,6 @@
     "flyingSpeed": 0.55,
     "followRange": 40,
     "knockbackResistance": 0.6,
-    "attributesRaw": {
-      "MAX_HEALTH": 80,
-      "ARMOR": 6,
-      "ATTACK_DAMAGE": 9,
-      "ATTACK_KNOCKBACK": 0.8,
-      "FLYING_SPEED": 0.55,
-      "MOVEMENT_SPEED": 0.3,
-      "KNOCKBACK_RESISTANCE": 0.6,
-      "FOLLOW_RANGE": 40
-    },
     "spawnEgg": "prismoth_spawnegg",
     "spawn": [
       {
@@ -1618,14 +1429,12 @@
         "chance": 0.35
       }
     ],
-    "review": [],
     "since": "0.0.2"
   },
   {
     "id": "heartstag",
     "name": "Heartstag",
     "category": "creature",
-    "className": "HeartstagEntity",
     "width": 1.5,
     "height": 2.4,
     "fireImmune": false,
@@ -1640,17 +1449,6 @@
     "flyingSpeed": null,
     "followRange": 40,
     "knockbackResistance": 0.75,
-    "attributesRaw": {
-      "MAX_HEALTH": 140,
-      "ARMOR": 8,
-      "ARMOR_TOUGHNESS": 2,
-      "ATTACK_DAMAGE": 11,
-      "ATTACK_KNOCKBACK": 1.2,
-      "MOVEMENT_SPEED": 0.28,
-      "KNOCKBACK_RESISTANCE": 0.75,
-      "FOLLOW_RANGE": 40,
-      "STEP_HEIGHT": 1.1
-    },
     "spawnEgg": "heartstag_spawnegg",
     "spawn": [
       {
@@ -1686,14 +1484,12 @@
         "chance": 0.3
       }
     ],
-    "review": [],
     "since": "0.0.2"
   },
   {
     "id": "mutated_heartstag",
     "name": "Mutated Heartstag",
     "category": "monster",
-    "className": "MutatedHeartstagEntity",
     "width": 2.4,
     "height": 4.2,
     "fireImmune": false,
@@ -1708,17 +1504,6 @@
     "flyingSpeed": null,
     "followRange": 48,
     "knockbackResistance": 1,
-    "attributesRaw": {
-      "MAX_HEALTH": 500,
-      "ARMOR": 14,
-      "ARMOR_TOUGHNESS": 4,
-      "ATTACK_DAMAGE": 16,
-      "ATTACK_KNOCKBACK": 1.5,
-      "MOVEMENT_SPEED": 0.27,
-      "KNOCKBACK_RESISTANCE": 1,
-      "FOLLOW_RANGE": 48,
-      "STEP_HEIGHT": 1.6
-    },
     "spawnEgg": "mutated_heartstag_spawnegg",
     "spawn": [],
     "drops": [
@@ -1755,14 +1540,12 @@
         "chance": 0.5
       }
     ],
-    "review": [],
     "since": "0.0.2"
   },
   {
     "id": "scither_brood_mother",
     "name": "Scither Brood-Mother",
     "category": "monster",
-    "className": "ScitherBroodMotherEntity",
     "width": 4,
     "height": 3.75,
     "fireImmune": false,
@@ -1777,15 +1560,6 @@
     "flyingSpeed": null,
     "followRange": 32,
     "knockbackResistance": 1,
-    "attributesRaw": {
-      "MAX_HEALTH": 650,
-      "ARMOR": 12,
-      "ARMOR_TOUGHNESS": 4,
-      "ATTACK_DAMAGE": 20,
-      "MOVEMENT_SPEED": 0.2,
-      "KNOCKBACK_RESISTANCE": 1,
-      "FOLLOW_RANGE": 32
-    },
     "spawnEgg": "scither_brood_mother_spawnegg",
     "spawn": [],
     "drops": [
@@ -1837,14 +1611,12 @@
         "special": true
       }
     ],
-    "review": [],
     "since": "0.0.2"
   },
   {
     "id": "ichorbloom",
     "name": "Ichorbloom",
     "category": "monster",
-    "className": "IchorbloomEntity",
     "width": 2.9,
     "height": 3,
     "fireImmune": false,
@@ -1859,14 +1631,6 @@
     "flyingSpeed": null,
     "followRange": 16,
     "knockbackResistance": 1,
-    "attributesRaw": {
-      "MAX_HEALTH": 180,
-      "ARMOR": 2,
-      "ATTACK_DAMAGE": 7,
-      "MOVEMENT_SPEED": 0.1,
-      "KNOCKBACK_RESISTANCE": 1,
-      "FOLLOW_RANGE": 16
-    },
     "spawnEgg": "ichorbloom_spawnegg",
     "spawn": [
       {
@@ -1910,14 +1674,12 @@
         "chance": 0.3
       }
     ],
-    "review": [],
     "since": "0.0.2"
   },
   {
     "id": "newborn_scither",
     "name": "Newborn Scither",
     "category": "monster",
-    "className": "NewbornScitherEntity",
     "width": 0.2,
     "height": 0.18,
     "fireImmune": false,
@@ -1932,12 +1694,6 @@
     "flyingSpeed": null,
     "followRange": 24,
     "knockbackResistance": null,
-    "attributesRaw": {
-      "MAX_HEALTH": 4,
-      "MOVEMENT_SPEED": 0.42,
-      "ATTACK_DAMAGE": 4,
-      "FOLLOW_RANGE": 24
-    },
     "spawnEgg": null,
     "spawn": [],
     "drops": [
@@ -1976,14 +1732,12 @@
         "oneOf": true
       }
     ],
-    "review": [],
     "since": "0.0.2"
   },
   {
     "id": "hoverpod",
     "name": "Hoverpod",
     "category": "creature",
-    "className": "HoverPodEntity",
     "width": 1.3,
     "height": 0.3,
     "fireImmune": false,
@@ -1998,11 +1752,6 @@
     "flyingSpeed": 0.8,
     "followRange": null,
     "knockbackResistance": null,
-    "attributesRaw": {
-      "MAX_HEALTH": 10,
-      "MOVEMENT_SPEED": 0.3,
-      "FLYING_SPEED": 0.8
-    },
     "spawnEgg": null,
     "spawn": [],
     "drops": [
@@ -2015,14 +1764,12 @@
         "chance": 1
       }
     ],
-    "review": [],
     "since": "0.0.2"
   },
   {
     "id": "ichor_lancefish",
     "name": "Ichor Lancefish",
     "category": "monster",
-    "className": "IchorLancefishEntity",
     "width": 1,
     "height": 1,
     "fireImmune": false,
@@ -2037,14 +1784,6 @@
     "flyingSpeed": null,
     "followRange": 48,
     "knockbackResistance": 0.5,
-    "attributesRaw": {
-      "MAX_HEALTH": 40,
-      "ARMOR": 4,
-      "ATTACK_DAMAGE": 6,
-      "MOVEMENT_SPEED": 0.2,
-      "KNOCKBACK_RESISTANCE": 0.5,
-      "FOLLOW_RANGE": 48
-    },
     "spawnEgg": "ichor_lancefish_spawnegg",
     "spawn": [
       {
@@ -2080,14 +1819,12 @@
         "chance": 0.15
       }
     ],
-    "review": [],
     "since": "0.0.2"
   },
   {
     "id": "carcinyx",
     "name": "Carcinyx",
     "category": "monster",
-    "className": "CarcinyxEntity",
     "width": 2.6,
     "height": 1.8,
     "fireImmune": false,
@@ -2102,16 +1839,6 @@
     "flyingSpeed": null,
     "followRange": 28,
     "knockbackResistance": 0.7,
-    "attributesRaw": {
-      "MAX_HEALTH": 700,
-      "ARMOR": 6,
-      "ATTACK_DAMAGE": 7,
-      "ATTACK_KNOCKBACK": 0.6,
-      "MOVEMENT_SPEED": 0.26,
-      "KNOCKBACK_RESISTANCE": 0.7,
-      "FOLLOW_RANGE": 28,
-      "STEP_HEIGHT": 1
-    },
     "spawnEgg": "carcinyx_spawnegg",
     "spawn": [
       {
@@ -2167,14 +1894,12 @@
         "special": true
       }
     ],
-    "review": [],
     "since": "0.0.2"
   },
   {
     "id": "veilfox",
     "name": "Veilfox",
     "category": "monster",
-    "className": "VeilfoxEntity",
     "width": 0.9,
     "height": 1.2,
     "fireImmune": true,
@@ -2189,15 +1914,6 @@
     "flyingSpeed": null,
     "followRange": 32,
     "knockbackResistance": 0.3,
-    "attributesRaw": {
-      "MAX_HEALTH": 340,
-      "ARMOR": 4,
-      "ATTACK_DAMAGE": 9,
-      "MOVEMENT_SPEED": 0.34,
-      "FOLLOW_RANGE": 32,
-      "KNOCKBACK_RESISTANCE": 0.3,
-      "STEP_HEIGHT": 1
-    },
     "spawnEgg": "veilfox_spawnegg",
     "spawn": [
       {
@@ -2251,14 +1967,12 @@
         "chance": 1
       }
     ],
-    "review": [],
     "since": "0.0.2"
   },
   {
     "id": "cragmane",
     "name": "Cragmane",
     "category": "monster",
-    "className": "CragmaneEntity",
     "width": 3,
     "height": 3.6,
     "fireImmune": false,
@@ -2273,16 +1987,6 @@
     "flyingSpeed": null,
     "followRange": 48,
     "knockbackResistance": 0.8,
-    "attributesRaw": {
-      "MAX_HEALTH": 450,
-      "ARMOR": 8,
-      "ATTACK_DAMAGE": 12,
-      "ATTACK_KNOCKBACK": 1,
-      "MOVEMENT_SPEED": 0.3,
-      "KNOCKBACK_RESISTANCE": 0.8,
-      "FOLLOW_RANGE": 48,
-      "STEP_HEIGHT": 1.5
-    },
     "spawnEgg": "cragmane_spawnegg",
     "spawn": [
       {
@@ -2330,7 +2034,6 @@
         "chance": 1
       }
     ],
-    "review": [],
     "since": "0.0.2"
   }
 ]

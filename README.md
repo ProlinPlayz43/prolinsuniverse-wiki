@@ -52,6 +52,26 @@ until a file exists a "No image yet" placeholder is shown.
 `npm run build` runs `scripts/check.mjs` first and **fails** (so nothing deploys) if the manifest is not approved, if any page or
 entry is newer than `current`, or if the changelog lists a future version. This keeps unreleased content off the public site.
 
+## Look and layout
+
+- Dark navy theme only (no light mode, no white backgrounds). Palette and shared styles: `src/styles/wiki.css`.
+- Headings use the pixel font Pixelify Sans (self-hosted in `src/assets/fonts/`, SIL Open Font License).
+- Starlight overrides live in `src/components/overrides/` (home hero, page title with breadcrumbs, header links, footer, forced dark theme).
+- Item and block textures are pixel art: they are shown with `image-rendering: pixelated` and never resampled. Renders in
+  `<kind>/3dmodels/` are smooth images. If an item has both (like the Hecatomb), it matches the game: the flat texture
+  is its icon everywhere else (cards, recipes, drops), and its own page shows the 3D model you see in hand.
+
+## Bug reports
+
+- Players report on Discord or through the GitHub issue form (`.github/ISSUE_TEMPLATE/bug_report.yml`), which adds the `bug` label.
+- The "Report a bug" page lists every issue with the `bug` label, read from the GitHub API at build time
+  (`src/lib/issues.ts`). The deploy workflow rebuilds the site whenever an issue changes.
+- Status dot, set by labels only the repo owner can change:
+  - no status label: red, "Mod creator has not seen this report yet"
+  - `status: working on fix`: orange
+  - `status: fixed` (or closed as completed): green
+- Closing an issue as "not planned" or "duplicate", or adding `invalid`, `spam`, `duplicate` or `hidden`, removes it from the wiki.
+
 ## Commands
 
 | Command | What it does |

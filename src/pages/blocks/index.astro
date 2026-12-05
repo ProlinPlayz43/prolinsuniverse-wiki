@@ -1,17 +1,10 @@
 ---
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
-import ImagePlaceholder from '../../components/ImagePlaceholder.astro';
-import { blocks, href } from '../../lib/data';
+import EntityCard from '../../components/EntityCard.astro';
+import FilterBar from '../../components/FilterBar.astro';
+import { blocks, href, BLOCK_GROUPS } from '../../lib/data';
 
-const GROUPS: [string, string][] = [
-  ['ore', 'Ores'],
-  ['metal', 'Metal & gem blocks'],
-  ['natural', 'Natural blocks'],
-  ['wood', 'Wood'],
-  ['functional', 'Functional blocks'],
-  ['other', 'Other blocks'],
-];
-const byGroup = GROUPS.map(([group, label]) => ({
+const byGroup = BLOCK_GROUPS.map(([group, label]) => ({
   group,
   label,
   list: blocks.filter((b) => b.group === group).sort((a, b) => a.name.localeCompare(b.name)),
@@ -19,23 +12,24 @@ const byGroup = GROUPS.map(([group, label]) => ({
 const headings = byGroup.map((g) => ({ depth: 2, slug: g.group, text: g.label }));
 ---
 
-<StarlightPage frontmatter={{ title: 'Blocks', description: 'Every block added by Prolins Universe.' }} headings={headings}>
-  <p>{blocks.length} blocks. Select one for its properties, drops and recipes.</p>
-  {
-    byGroup.map((g) => (
-      <>
-        <h2 id={g.group}>{g.label}</h2>
-        <ul class="wiki-grid">
-          {g.list.map((b) => (
-            <li>
-              <a class="wiki-card" href={href(`blocks/${b.slug}`)}>
-                <ImagePlaceholder kind="blocks" id={b.id} alt={b.name} ratio="1 / 1" width={128} pixelated small />
-                <span class="wiki-card__name">{b.name}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </>
-    ))
-  }
+<StarlightPage frontmatter={{ title: 'Blocks', description: 'Every block added by Prolins Universe: ores, building blocks and functional blocks.' }} headings={headings}>
+  <p>{blocks.length} blocks. Pick one for its properties, drops and recipes.</p>
+  <FilterBar target="blocks-grid" placeholder={`Filter ${blocks.length} blocks…`} total={blocks.length} groups={byGroup.map((g) => ({ value: g.group, label: g.label, count: g.list.length }))} />
+  <div id="blocks-grid">
+    {
+      byGroup.map((g) => (
+        <section data-filter-section>
+          <h2 id={g.group} class="pu-section-title">
+            {g.label} <span class="count">{g.list.length}</span>
+          </h2>
+          <ul class="pu-grid tight not-content" data-filter-list>
+            {g.list.map((b) => (
+              <EntityCard href={href(`blocks/${b.slug}`)} name={b.name} kind="blocks" id={b.id} ratio="1 / 1" pixel stats={b.lightLevel ? [{ value: `☀ ${b.lightLevel}`, label: 'light' }] : []} data={{ group: g.group }} />
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+    <p class="pu-empty not-content" data-filter-empty hidden>No blocks match that filter.</p>
+  </div>
 </StarlightPage>

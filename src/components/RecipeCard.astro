@@ -1,112 +1,220 @@
 ---
-// Renders one recipe from recipes.json as a small crafting grid / smelting line.
-import { recipeById, ref } from '../lib/data';
+// One recipe from recipes.json drawn like Minecraft's crafting table / furnace, using the item icons.
+// Things without an icon on this wiki (vanilla items, tags) show their name inside the slot instead.
+import ItemLink from './ItemLink.astro';
+import { recipeById, ref, iconFor } from '../lib/data';
 
 const { id } = Astro.props as { id: string };
 const r = recipeById(id);
-const label = (r: any) => (r.type === 'crafting_shaped' ? 'Crafting' : r.type === 'crafting_shapeless' ? 'Crafting (shapeless)' : r.type === 'smelting' ? 'Smelting' : r.type === 'blasting' ? 'Blast furnace' : r.type);
+const LABEL: Record<string, string> = { crafting_shaped: 'Crafting table', crafting_shapeless: 'Crafting table (any shape)', smelting: 'Furnace', blasting: 'Blast furnace' };
 
-// shaped grid, padded to the real pattern size
-const grid: (string | null)[][] = r?.type === 'crafting_shaped' ? r.pattern.map((row: string) => [...row].map((c) => (c === ' ' ? null : (r.key[c] ?? null)))) : [];
-const cell = (id: string | null) => (id ? ref(id) : null);
-const result = r ? ref(r.result.id) : null;
+type Slot = { id: string; name: string; href: string | null; icon: { img: ImageMetadata; model: boolean } | null } | null;
+const slot = (fullId: string | null | undefined): Slot => {
+  if (!fullId) return null;
+  const x = ref(fullId);
+  return { id: fullId, name: x.name, href: x.href, icon: iconFor(fullId) };
+};
+
+let grid: Slot[] = [];
+if (r?.type === 'crafting_shaped') {
+  // drawn in a full 3x3 table like the game, with the pattern centred
+  const rows: Slot[][] = r.pattern.map((row: string) => [...row].map((c) => (c === ' ' ? null : slot(r.key[c]))));
+  const w = Math.max(...rows.map((x) => x.length));
+  const top = Math.floor((3 - rows.length) / 2);
+  const left = Math.floor((3 - w) / 2);
+  grid = Array(9).fill(null);
+  rows.forEach((row, y) => row.forEach((s, x) => (grid[(y + top) * 3 + x + left] = s)));
+} else if (r?.type === 'crafting_shapeless') {
+  const flat = Object.entries(r.ingredients).flatMap(([ing, n]) => Array.from({ length: Number(n) }, () => slot(ing)));
+  grid = [...flat, ...Array(Math.max(0, 9 - flat.length)).fill(null)];
+}
+const furnace = r?.type === 'smelting' || r?.type === 'blasting';
+const result = r ? slot(r.result.id) : null;
+
+// ingredient list under the grid, so names are readable without hovering
+const counts = new Map<string, number>();
+for (const s of grid) if (s) counts.set(s.id, (counts.get(s.id) ?? 0) + 1);
+if (furnace && r) counts.set(r.ingredient, 1);
 ---
 
 {
   r && result && (
-    <div class="recipe">
-      <div class="recipe__type">{label(r)}</div>
-      <div class="recipe__body">
-        {r.type === 'crafting_shaped' && (
-          <div class="grid" style={`--cols:${grid[0]?.length ?? 3}`}>
-            {grid.flat().map((c) => {
-              const x = cell(c);
-              return <div class:list={['cell', { empty: !x }]}>{x && (x.href ? <a href={x.href}>{x.name}</a> : x.name)}</div>;
-            })}
-          </div>
-        )}
-        {r.type === 'crafting_shapeless' && (
-          <ul class="list">
-            {Object.entries(r.ingredients).map(([ing, n]) => {
-              const x = ref(ing);
-              return <li>{String(n)}× {x.href ? <a href={x.href}>{x.name}</a> : x.name}</li>;
-            })}
-          </ul>
-        )}
-        {(r.type === 'smelting' || r.type === 'blasting') && (
-          <div class="list">
+    <figure class="recipe not-content">
+      <figcaption>{LABEL[r.type] ?? r.type}</figcaption>
+      <div class="row">
+        {furnace ? (
+          <div class="furnace">
             {(() => {
-              const x = ref(r.ingredient);
-              return x.href ? <a href={x.href}>{x.name}</a> : x.name;
+              const s = slot(r.ingredient)!;
+              return (
+                <a class:list={['slot', { text: !s.icon }]} href={s.href ?? undefined} title={s.name}>
+                  {s.icon ? <img src={s.icon.img.src} alt={s.name} class:list={{ pixel: !s.icon.model }} /> : <span>{s.name}</span>}
+                </a>
+              );
             })()}
-            <div class="wiki-muted"><small>{r.cookingTime / 20}s · {r.experience} XP</small></div>
+            <span class="flame" aria-hidden="true">🔥</span>
+          </div>
+        ) : (
+          <div class="grid">
+            {grid.map((s) =>
+              s ? (
+                <a class:list={['slot', { text: !s.icon }]} href={s.href ?? undefined} title={s.name}>
+                  {s.icon ? <img src={s.icon.img.src} alt={s.name} class:list={{ pixel: !s.icon.model }} /> : <span>{s.name}</span>}
+                </a>
+              ) : (
+                <span class="slot empty" />
+              )
+            )}
           </div>
         )}
-        <div class="arrow" aria-hidden="true">→</div>
-        <div class="result">
-          {r.result.count}× {result.href ? <a href={result.href}>{result.name}</a> : result.name}
-        </div>
+        <span class="arrow" aria-hidden="true">
+          <svg viewBox="0 0 22 16"><path d="M0 6h14V0l8 8-8 8v-6H0z" fill="currentColor" /></svg>
+        </span>
+        <a class:list={['slot', 'result', { text: !result.icon }]} href={result.href ?? undefined} title={result.name}>
+          {result.icon ? <img src={result.icon.img.src} alt={result.name} class:list={{ pixel: !result.icon.model }} /> : <span>{result.name}</span>}
+          {r.result.count > 1 && <b class="count">{r.result.count}</b>}
+        </a>
       </div>
-    </div>
+      <ul class="ingredients">
+        {[...counts].map(([ing, n]) => (
+          <li>
+            <ItemLink id={ing} count={n} />
+          </li>
+        ))}
+      </ul>
+      {furnace && (
+        <p class="meta">
+          {r.cookingTime / 20}s · {r.experience} XP
+        </p>
+      )}
+    </figure>
   )
 }
 
 <style>
   .recipe {
-    display: inline-block;
-    margin: 0.4rem 0.75rem 0.4rem 0;
-    padding: 0.5rem 0.7rem 0.7rem;
-    border: 1px solid var(--sl-color-hairline);
-    border-radius: 0.5rem;
-    background: var(--sl-color-bg-nav);
+    display: inline-flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    margin: 0 0.75rem 0.75rem 0;
+    padding: 0.75rem 0.85rem 0.85rem;
+    border: 1px solid var(--pu-line);
+    border-radius: var(--pu-radius);
+    background: linear-gradient(180deg, var(--pu-panel), var(--pu-bg-2));
     vertical-align: top;
   }
-  .recipe__type {
-    margin-bottom: 0.4rem;
-    color: var(--sl-color-gray-2);
-    font-size: var(--sl-text-xs);
-    font-weight: 600;
+  figcaption {
+    color: var(--pu-muted);
+    font-size: var(--sl-text-2xs);
+    font-weight: 700;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
-    letter-spacing: 0.04em;
   }
-  .recipe__body {
+  .row {
     display: flex;
     align-items: center;
-    gap: 0.8rem;
-    font-size: var(--sl-text-sm);
+    gap: 0.75rem;
   }
   .grid {
     display: grid;
-    grid-template-columns: repeat(var(--cols), 5.2rem);
-    gap: 3px;
+    grid-template-columns: repeat(3, 3rem);
+    gap: 4px;
   }
-  .cell {
+  .furnace {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.3rem;
+  }
+  .flame {
+    font-size: 1.1rem;
+    filter: saturate(0.8);
+  }
+  .slot {
+    position: relative;
     display: grid;
     place-items: center;
-    min-height: 2.6rem;
-    padding: 0.15rem;
-    border: 1px solid var(--sl-color-gray-5);
-    background: var(--sl-color-gray-6);
+    width: 3rem;
+    height: 3rem;
+    border: 1px solid #05080f;
+    border-radius: 3px;
+    background: #1b2438;
+    box-shadow: inset 2px 2px 0 rgba(0, 0, 0, 0.45), inset -2px -2px 0 rgba(255, 255, 255, 0.06);
+    color: var(--pu-text-2);
+    text-decoration: none;
+    transition: background-color 0.15s;
+  }
+  a.slot:hover {
+    background: #26324c;
+  }
+  .slot.empty {
+    background: #141b2b;
+  }
+  .slot img {
+    width: 2rem;
+    height: 2rem;
+    object-fit: contain;
+  }
+  .slot img.pixel {
+    image-rendering: pixelated;
+  }
+  .slot.text span {
+    padding: 0 2px;
+    font-size: 0.56rem;
+    font-weight: 600;
+    line-height: 1.05;
     text-align: center;
-    font-size: var(--sl-text-xs);
-    line-height: 1.15;
     overflow-wrap: anywhere;
   }
-  .cell.empty {
-    background: transparent;
-    border-style: dashed;
-    opacity: 0.5;
+  .result {
+    width: 3.75rem;
+    height: 3.75rem;
+    border-color: color-mix(in srgb, var(--pu-red) 45%, #05080f);
   }
-  .list {
-    margin: 0;
-    padding: 0;
-    list-style: none;
+  .result img {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+  .count {
+    position: absolute;
+    right: 4px;
+    bottom: 1px;
+    color: #fff;
+    font-family: var(--pu-font-display);
+    font-size: 0.95rem;
+    text-shadow: 2px 2px 0 #000;
   }
   .arrow {
-    font-size: 1.4rem;
-    color: var(--sl-color-gray-3);
+    color: var(--pu-dim);
   }
-  .result {
-    font-weight: 700;
+  .arrow svg {
+    display: block;
+    width: 1.4rem;
+    height: 1rem;
+  }
+  .ingredients {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0.55rem 0 0;
+    border-top: 1px solid var(--pu-line);
+    list-style: none;
+    font-size: var(--sl-text-xs);
+  }
+  .ingredients li {
+    margin: 0;
+  }
+  .ingredients :global(.pu-icon) {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+  .ingredients :global(a) {
+    color: var(--pu-red-hi);
+  }
+  .meta {
+    margin: 0;
+    color: var(--pu-muted);
+    font-size: var(--sl-text-xs);
   }
 </style>

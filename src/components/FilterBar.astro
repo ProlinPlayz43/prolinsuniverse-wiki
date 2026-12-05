@@ -1,0 +1,228 @@
+---
+// Search box + category chips + sort for a card grid. Works on any element with id={target} that contains
+// [data-card] items (data-name, data-group, data-<sortkey>) inside [data-filter-list] lists, optionally grouped in
+// [data-filter-section] blocks. Without JavaScript every card simply stays visible.
+interface Props {
+  target: string;
+  placeholder: string;
+  groups?: { value: string; label: string; count: number }[];
+  sorts?: { value: string; label: string }[];
+  total: number;
+}
+const { target, placeholder, groups = [], sorts = [], total } = Astro.props;
+---
+
+<div class="pu-filter not-content" data-filter-for={target} data-pagefind-ignore>
+  <label class="q">
+    <svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M21.7 20.3 18 16.6A8.9 8.9 0 0 0 20 11a9 9 0 1 0-9 9 8.9 8.9 0 0 0 5.6-2l3.7 3.7a1 1 0 0 0 1.4 0 1 1 0 0 0 0-1.4ZM4 11a7 7 0 1 1 7 7 7 7 0 0 1-7-7Z"></path></svg>
+    <span class="sr-only">Filter by name</span>
+    <input type="search" placeholder={placeholder} autocomplete="off" spellcheck="false" data-filter-q />
+  </label>
+  {
+    sorts.length > 0 && (
+      <label class="sort">
+        <span>Sort</span>
+        <select data-filter-sort>
+          {sorts.map((s) => (
+            <option value={s.value}>{s.label}</option>
+          ))}
+        </select>
+      </label>
+    )
+  }
+  {
+    groups.length > 0 && (
+      <div class="chips" role="group" aria-label="Show only">
+        <button type="button" data-filter-group="" aria-pressed="true">
+          All <span>{total}</span>
+        </button>
+        {groups.map((g) => (
+          <button type="button" data-filter-group={g.value} aria-pressed="false">
+            {g.label} <span>{g.count}</span>
+          </button>
+        ))}
+      </div>
+    )
+  }
+  <p class="status" data-filter-status aria-live="polite"></p>
+</div>
+
+<script>
+  const num = (v: string | undefined) => (v === undefined || v === '' ? NaN : Number(v));
+
+  for (const bar of document.querySelectorAll<HTMLElement>('[data-filter-for]')) {
+    const scope = document.getElementById(bar.dataset.filterFor!);
+    if (!scope) continue;
+    const cards = [...scope.querySelectorAll<HTMLElement>('[data-card]')];
+    cards.forEach((c, i) => (c.dataset.i = String(i)));
+    const q = bar.querySelector<HTMLInputElement>('[data-filter-q]')!;
+    const sort = bar.querySelector<HTMLSelectElement>('[data-filter-sort]');
+    const buttons = [...bar.querySelectorAll<HTMLButtonElement>('[data-filter-group]')];
+    const status = bar.querySelector<HTMLElement>('[data-filter-status]')!;
+    const empty = scope.querySelector<HTMLElement>('[data-filter-empty]');
+    let group = '';
+
+    const params = new URLSearchParams(location.search);
+    if (params.get('q')) q.value = params.get('q')!;
+    if (buttons.some((b) => b.dataset.filterGroup === params.get('type'))) group = params.get('type')!;
+    if (sort && params.get('sort') && [...sort.options].some((o) => o.value === params.get('sort'))) sort.value = params.get('sort')!;
+
+    const apply = (save: boolean) => {
+      const term = q.value.trim().toLowerCase();
+      let shown = 0;
+      for (const c of cards) {
+        const ok = (!term || c.dataset.name!.includes(term)) && (!group || c.dataset.group === group);
+        c.hidden = !ok;
+        if (ok) shown++;
+      }
+      scope.querySelectorAll<HTMLElement>('[data-filter-section]').forEach((s) => (s.hidden = !s.querySelector('[data-card]:not([hidden])')));
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filterGroup === group)));
+      status.textContent = term || group ? `Showing ${shown} of ${cards.length}` : '';
+      if (empty) empty.hidden = shown > 0;
+      if (save) {
+        const u = new URL(location.href);
+        term ? u.searchParams.set('q', term) : u.searchParams.delete('q');
+        group ? u.searchParams.set('type', group) : u.searchParams.delete('type');
+        sort && sort.selectedIndex > 0 ? u.searchParams.set('sort', sort.value) : u.searchParams.delete('sort');
+        history.replaceState(history.state, '', u);
+      }
+    };
+
+    const reorder = () => {
+      if (!sort) return;
+      const [key, dir] = sort.value.split(':');
+      for (const list of scope.querySelectorAll<HTMLElement>('[data-filter-list]')) {
+        const kids = [...list.children] as HTMLElement[];
+        kids.sort((a, b) => {
+          if (key === 'default') return num(a.dataset.i) - num(b.dataset.i);
+          if (key === 'name') return a.dataset.name!.localeCompare(b.dataset.name!);
+          const x = num(a.dataset[key]), y = num(b.dataset[key]);
+          if (isNaN(x) !== isNaN(y)) return isNaN(x) ? 1 : -1; // unknown values last
+          return (dir === 'desc' ? y - x : x - y) || num(a.dataset.i) - num(b.dataset.i);
+        });
+        kids.forEach((k) => list.appendChild(k));
+      }
+    };
+
+    q.addEventListener('input', () => apply(true));
+    sort?.addEventListener('change', () => (reorder(), apply(true)));
+    buttons.forEach((b) => b.addEventListener('click', () => ((group = b.dataset.filterGroup ?? ''), apply(true))));
+    bar.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && q.value) (q.value = ''), apply(true);
+    });
+    reorder();
+    apply(false);
+  }
+</script>
+
+<style>
+  .pu-filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 1.25rem 0 0.5rem;
+    padding: 0.6rem;
+    border: 1px solid var(--pu-line);
+    border-radius: var(--pu-radius);
+    background: color-mix(in srgb, var(--pu-panel) 80%, transparent);
+  }
+  .q {
+    display: flex;
+    flex: 1 1 14rem;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0 0.7rem;
+    border: 1px solid var(--pu-line-2);
+    border-radius: var(--pu-radius-sm);
+    background: var(--pu-inset);
+    color: var(--pu-muted);
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .q:focus-within {
+    border-color: var(--pu-red);
+    box-shadow: 0 0 0 3px rgba(229, 72, 77, 0.15);
+  }
+  .q svg {
+    width: 1rem;
+    height: 1rem;
+    flex: none;
+  }
+  input {
+    flex: 1;
+    min-width: 0;
+    padding: 0.5rem 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--pu-text);
+    font: inherit;
+    font-size: var(--sl-text-sm);
+  }
+  .sort {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--pu-muted);
+    font-size: var(--sl-text-xs);
+    font-weight: 600;
+  }
+  select {
+    padding: 0.45rem 0.6rem;
+    border: 1px solid var(--pu-line-2);
+    border-radius: var(--pu-radius-sm);
+    background: var(--pu-inset);
+    color: var(--pu-text);
+    font: inherit;
+    font-size: var(--sl-text-sm);
+  }
+  .chips {
+    display: flex;
+    flex: 1 1 100%;
+    gap: 0.4rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .chips button {
+    flex: none;
+    padding: 0.3rem 0.7rem;
+    border: 1px solid var(--pu-line-2);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--pu-text-2);
+    font: inherit;
+    font-size: var(--sl-text-xs);
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.15s, background-color 0.15s, color 0.15s;
+  }
+  .chips button span {
+    margin-inline-start: 0.2rem;
+    color: var(--pu-dim);
+  }
+  .chips button:hover {
+    border-color: var(--pu-red);
+  }
+  .chips button[aria-pressed='true'] {
+    border-color: var(--pu-red);
+    background: var(--pu-red-lo);
+    color: var(--pu-text);
+  }
+  .chips button[aria-pressed='true'] span {
+    color: var(--pu-red-hi);
+  }
+  .status {
+    flex: 1 1 100%;
+    margin: 0;
+    color: var(--pu-muted);
+    font-size: var(--sl-text-xs);
+  }
+  .status:empty {
+    display: none;
+  }
+  :global([data-card][hidden]),
+  :global([data-filter-section][hidden]),
+  :global([data-filter-empty][hidden]) {
+    display: none !important;
+  }
+</style>

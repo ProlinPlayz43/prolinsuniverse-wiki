@@ -21,7 +21,7 @@ const rows = (m.spawn ?? []).flatMap((s: any) =>
 
 {
   m.spawnText ? (
-    <p>{m.spawnText}</p>
+    <p class="spawn-text">{m.spawnText}</p>
   ) : rows.length ? (
     <table class="wiki-table">
       <thead>
@@ -38,6 +38,6 @@ const rows = (m.spawn ?? []).flatMap((s: any) =>
       </tbody>
     </table>
   ) : (
-    <p class="wiki-muted">This mob has no natural biome spawn rule.</p>
+    <p class="pu-empty">Doesn't spawn naturally in any biome. How you meet it isn't documented yet.</p>
   )
 }

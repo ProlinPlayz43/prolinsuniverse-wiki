@@ -1,7 +1,9 @@
 ---
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import Infobox from '../../components/Infobox.astro';
-import { biomes, mobById, mobHref, fmt } from '../../lib/data';
+import EntityCard from '../../components/EntityCard.astro';
+import { biomes, mobById, mobHref, fmt, biomeGradient } from '../../lib/data';
+import { mobStats } from '../../lib/cards';
 
 export function getStaticPaths() {
   return biomes.map((biome) => ({ params: { id: biome.id }, props: { biome } }));
@@ -24,7 +26,6 @@ const rows = [
   { label: 'Downfall', value: biome.downfall != null ? fmt(biome.downfall) : null },
   { label: 'Precipitation', value: biome.precipitation === false ? 'None' : biome.precipitation ? 'Yes' : null },
   { label: 'Clouds', value: biome.clouds === false ? 'None' : null },
-  { label: 'Structures', value: biome.structures?.length ? biome.structures.map((s: any) => s.name).join(', ') : null },
 ];
 ---
 
@@ -35,8 +36,8 @@ const rows = [
     tableOfContents: false,
   }}
 >
-  <Infobox title={biome.name} kind="biomes" id={biome.id} ratio="16 / 9" rows={rows} since={biome.since} />
-  <p>
+  <Infobox title={biome.name} kind="biomes" id={biome.id} ratio="16 / 9" rows={rows} since={biome.since} gradient={biomeGradient(biome)} />
+  <p class="lead">
     {biome.name} is a biome of the <strong>{biome.dimension}</strong> dimension.
   </p>
 
@@ -44,12 +45,10 @@ const rows = [
     spawnMobs.length > 0 && (
       <>
         <h2 id="mobs">Mobs</h2>
-        <p>These mobs spawn naturally here:</p>
-        <ul>
+        <p>These spawn here naturally.</p>
+        <ul class="pu-grid not-content">
           {spawnMobs.map((m: any) => (
-            <li>
-              <a href={mobHref(m.id)}>{m.name}</a>
-            </li>
+            <EntityCard href={mobHref(m.id)} name={m.name} kind={m.boss ? 'bosses' : 'mobs'} id={m.id} boss={m.boss} stats={mobStats(m)} />
           ))}
         </ul>
       </>
@@ -60,7 +59,7 @@ const rows = [
     biome.structures?.length > 0 && (
       <>
         <h2 id="structures">Structures</h2>
-        <ul>
+        <ul class="structures not-content">
           {biome.structures.map((s: any) => (
             <li>{s.name}</li>
           ))}
@@ -73,10 +72,12 @@ const rows = [
     swatches.length > 0 && (
       <>
         <h2 id="colours">Colours</h2>
-        <ul class="swatches">
+        <ul class="swatches not-content">
           {swatches.map((s) => (
             <li>
-              <span class="chip" style={`background:${s.color}`}></span> {s.label} <code>{s.color}</code>
+              <span class="chip" style={`background:${s.color}`} />
+              <span>{s.label}</span>
+              <code>{s.color}</code>
             </li>
           ))}
         </ul>
@@ -86,20 +87,57 @@ const rows = [
 </StarlightPage>
 
 <style>
-  .swatches {
-    list-style: none;
-    padding: 0;
+  .lead {
+    font-size: var(--sl-text-lg);
+  }
+  .structures {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem 1.25rem;
+    gap: 0.5rem;
+    padding: 0;
+    list-style: none;
+  }
+  .structures li {
+    margin: 0;
+    padding: 0.4rem 0.8rem;
+    border: 1px solid var(--pu-line);
+    border-radius: var(--pu-radius-sm);
+    background: var(--pu-panel);
+    color: var(--pu-text);
+    font-weight: 600;
+  }
+  .swatches {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+    gap: 0.5rem;
+    padding: 0;
+    list-style: none;
+  }
+  .swatches li {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 0 0.6rem;
+    margin: 0;
+    padding: 0.5rem;
+    border: 1px solid var(--pu-line);
+    border-radius: var(--pu-radius-sm);
+    background: var(--pu-panel);
+    font-size: var(--sl-text-sm);
   }
   .chip {
-    display: inline-block;
-    width: 1rem;
-    height: 1rem;
-    margin-right: 0.25rem;
-    vertical-align: -0.15rem;
-    border: 1px solid var(--sl-color-gray-4);
-    border-radius: 0.2rem;
+    grid-row: span 2;
+    width: 2.2rem;
+    height: 2.2rem;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 0.35rem;
+  }
+  .swatches span:not(.chip) {
+    color: var(--pu-text);
+    font-weight: 600;
+  }
+  code {
+    color: var(--pu-muted);
+    font-size: var(--sl-text-xs);
   }
 </style>

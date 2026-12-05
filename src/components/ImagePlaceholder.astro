@@ -1,27 +1,36 @@
 ---
-// Shows src/assets/images/<kind>/<id>.png if it exists, otherwise a neutral placeholder box.
-// Supply the file (see IMAGES_NEEDED.md) and the placeholder disappears on the next build.
+// Shows src/assets/images/<kind>/<id>.png if it exists, otherwise a placeholder (or the biome's colours).
+// Flat textures (pixel art) are drawn as a raw <img> with `image-rendering: pixelated` and never resampled;
+// renders (mobs, bosses, <kind>/3dmodels/) go through astro:assets and are served as responsive WebP.
 import { Image } from 'astro:assets';
-import { imageFor } from '../lib/data';
+import { imageSource } from '../lib/data';
 
 interface Props {
   kind: 'mobs' | 'bosses' | 'items' | 'blocks' | 'biomes';
   id: string;
   alt: string;
   ratio?: string; // CSS aspect-ratio of the placeholder, e.g. "4 / 3"
-  width?: number; // output width in px
-  pixelated?: boolean; // crisp scaling for 16x16 item/block textures
-  small?: boolean;
+  width?: number; // largest output width in px for renders
+  pixelated?: boolean; // crisp scaling for item/block textures
+  size?: number; // fixed display size in px for pixel art (pick 2x/4x/8x of 16 for clean pixels)
+  small?: boolean; // placeholder without text
+  gradient?: string; // CSS background used instead of the striped placeholder (biomes)
+  eager?: boolean;
+  preferModel?: boolean; // use the 3D-model render when there is one (an item's own page)
 }
-const { kind, id, alt, ratio = '4 / 3', width = 560, pixelated = false, small = false } = Astro.props;
-const img = imageFor(kind, id);
+const { kind, id, alt, ratio = '4 / 3', width = 560, pixelated = false, size, small = false, gradient, eager = false, preferModel = false } = Astro.props;
+const src = imageSource(kind, id, '', preferModel);
+const pixel = !!src && pixelated && !src.model;
+const style = size ? `width:${size}px;height:${size}px` : undefined;
 ---
 
 {
-  img && pixelated ? (
-    <img src={img.src} width={img.width} height={img.height} alt={alt} loading="lazy" class="wiki-img pixelated" />
-  ) : img ? (
-    <Image src={img} alt={alt} width={width} class:list={['wiki-img', { pixelated }]} />
+  src && pixel ? (
+    <img src={src.img.src} width={src.img.width} height={src.img.height} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" class="wiki-img pixelated" style={style} />
+  ) : src ? (
+    <Image src={src.img} alt={alt} widths={[Math.round(width / 2), width]} sizes={`${width}px`} class:list={['wiki-img', 'render', { model: src.model }]} loading={eager ? 'eager' : 'lazy'} />
+  ) : gradient ? (
+    <div class="wiki-ph art" style={`aspect-ratio:${ratio};background:${gradient}`} role="img" aria-label={alt} data-image-slot={`${kind}/${id}`} />
   ) : (
     <div class:list={['wiki-ph', { small }]} style={`aspect-ratio:${ratio}`} role="img" aria-label={`No image of ${alt} yet`} data-image-slot={`${kind}/${id}`}>
       <span>No image yet</span>
@@ -32,24 +41,36 @@ const img = imageFor(kind, id);
 <style>
   .wiki-img {
     display: block;
-    width: 100%;
+    max-width: 100%;
     height: auto;
-    border-radius: 0.35rem;
-    background: var(--sl-color-gray-6);
   }
   .wiki-img.pixelated {
     image-rendering: pixelated;
+  }
+  .wiki-img.render {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  /* 3D-model renders of items sit in the same square as pixel icons: keep some breathing room */
+  .wiki-img.render.model {
+    padding: 8%;
   }
   .wiki-ph {
     display: grid;
     place-items: center;
     width: 100%;
-    border: 1px dashed var(--sl-color-gray-4);
-    border-radius: 0.35rem;
-    background: repeating-linear-gradient(45deg, transparent 0 10px, color-mix(in srgb, var(--sl-color-gray-5) 40%, transparent) 10px 20px);
-    color: var(--sl-color-gray-3);
+    border: 1px dashed var(--pu-line-2);
+    border-radius: var(--pu-radius-sm);
+    background: repeating-linear-gradient(45deg, transparent 0 10px, rgba(255, 255, 255, 0.03) 10px 20px);
+    color: var(--pu-dim);
     font-size: var(--sl-text-xs);
     text-align: center;
+  }
+  .wiki-ph.art {
+    border: 0;
+    border-radius: 0;
+    height: 100%;
   }
   .wiki-ph.small span {
     display: none;

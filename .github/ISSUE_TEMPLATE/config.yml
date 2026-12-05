@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report on Discord instead
+    url: https://discord.gg/e8JgrUKj6b
+    about: Most likely to be seen and answered. Use the 🐞-bugs channel and follow the instructions at the top of the channel or in its "how to use channel" info.
+  - name: Bug list and how to find your logs
+    url: https://prolinplayz43.github.io/prolinsuniverse-wiki/report-a-bug/
+    about: See the status of every reported bug on the wiki.

@@ -1,65 +1,470 @@
-/* Wiki-wide styling on top of Starlight. Keep component-specific CSS inside the components. */
-:root {
-  --sl-color-accent-low: #3a1414;
-  --sl-color-accent: #e0554a;
-  --sl-color-accent-high: #ffb0a8;
-  --tier-1: #6aa84f;
-  --tier-2: #3d85c6;
-  --tier-3: #8e63c9;
-  --tier-4: #e69138;
-  --tier-5: #d6453d;
-}
-:root[data-theme='light'] {
-  --sl-color-accent-low: #fdd9d5;
-  --sl-color-accent: #b3261e;
-  --sl-color-accent-high: #7a1510;
+/*
+  Prolins Universe wiki theme.
+  Dark navy-black only: there is no light mode and no white background anywhere.
+  Component-specific CSS lives in the components; this file holds the palette, type and shared pieces.
+*/
+
+@font-face {
+  font-family: 'Pixelify Sans';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('../assets/fonts/pixelify-sans-latin-wght.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
-/* Cards used by the index pages */
-.wiki-grid {
+/* The same values for both Starlight theme selectors, so nothing can ever switch the site to a light palette. */
+:root,
+:root[data-theme='light'],
+:root[data-theme='dark'],
+::backdrop {
+  color-scheme: dark;
+
+  /* palette */
+  --pu-bg: #0a0e17;
+  --pu-bg-2: #0d1320;
+  --pu-panel: #111a2b;
+  --pu-panel-2: #162136;
+  --pu-inset: #080c14;
+  --pu-line: #1d2740;
+  --pu-line-2: #2a3755;
+  --pu-text: #e7ebf4;
+  --pu-text-2: #bcc4d6;
+  --pu-muted: #8690a9;
+  --pu-dim: #58637e;
+  --pu-red: #e5484d;
+  --pu-red-hi: #ff8f93;
+  --pu-red-lo: #3a1521;
+  --pu-gold: #f0b54a;
+  --pu-gold-lo: #3a2a12;
+  --pu-orange: #f59e0b;
+  --pu-green: #22c55e;
+
+  --rarity-common: #c8d0e0;
+  --rarity-uncommon: #f5d565;
+  --rarity-rare: #5ee0e6;
+  --rarity-epic: #d78cff;
+
+  --tier-1: #5fbf5a;
+  --tier-2: #4f9cf0;
+  --tier-3: #a77bf0;
+  --tier-4: #f09a3e;
+  --tier-5: #ef4f4f;
+
+  --pu-radius: 0.75rem;
+  --pu-radius-sm: 0.5rem;
+  --pu-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --pu-font-display: 'Pixelify Sans', var(--__sl-font);
+
+  /* Starlight colour tokens mapped onto the palette */
+  --sl-color-white: #f4f6fb;
+  --sl-color-gray-1: #e7ebf4;
+  --sl-color-gray-2: #bcc4d6;
+  --sl-color-gray-3: #8690a9;
+  --sl-color-gray-4: #58637e;
+  --sl-color-gray-5: #26314a;
+  --sl-color-gray-6: #141c2d;
+  --sl-color-gray-7: #0f1523;
+  --sl-color-black: #0a0e17;
+
+  --sl-color-accent-low: #3a1521;
+  --sl-color-accent: #e5484d;
+  --sl-color-accent-high: #ff9a9d;
+
+  --sl-color-text: var(--pu-text-2);
+  --sl-color-text-accent: var(--sl-color-accent-high);
+  --sl-color-text-invert: #0a0e17;
+  --sl-color-bg: var(--pu-bg);
+  --sl-color-bg-nav: var(--pu-bg-2);
+  --sl-color-bg-sidebar: var(--pu-bg-2);
+  --sl-color-bg-inline-code: var(--pu-panel-2);
+  --sl-color-bg-accent: var(--pu-red);
+  --sl-color-hairline-light: var(--pu-line-2);
+  --sl-color-hairline: var(--pu-line);
+  --sl-color-hairline-shade: #05070c;
+  --sl-color-backdrop-overlay: rgba(4, 6, 12, 0.72);
+
+  --sl-content-width: 50rem;
+  --sl-sidebar-width: 17rem;
+}
+
+/* ---------- page canvas ---------- */
+html {
+  background: var(--pu-bg);
+}
+body {
+  background:
+    radial-gradient(70rem 32rem at 85% -12rem, rgba(229, 72, 77, 0.09), transparent 70%),
+    radial-gradient(50rem 30rem at -10% 10%, rgba(60, 90, 170, 0.08), transparent 70%),
+    var(--pu-bg);
+  background-attachment: fixed;
+}
+::selection {
+  background: rgba(229, 72, 77, 0.35);
+  color: #fff;
+}
+:focus-visible {
+  outline: 2px solid var(--pu-red-hi);
+  outline-offset: 2px;
+}
+
+/* header + sidebar */
+header.header {
+  background: color-mix(in srgb, var(--pu-bg-2) 88%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom-color: var(--pu-line);
+}
+.site-title {
+  font-family: var(--pu-font-display);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--pu-text) !important;
+}
+.site-title img {
+  image-rendering: pixelated;
+}
+nav.sidebar .large {
+  font-family: var(--pu-font-display);
+  font-weight: 600;
+  font-size: var(--sl-text-base);
+  letter-spacing: 0.02em;
+  color: var(--pu-text);
+}
+nav.sidebar a {
+  transition: background-color 0.15s, color 0.15s;
+}
+nav.sidebar a[aria-current='page'],
+nav.sidebar a[aria-current='page']:hover {
+  background: linear-gradient(90deg, var(--pu-red-lo), transparent);
+  color: var(--pu-text);
+  box-shadow: inset 2px 0 0 var(--pu-red);
+}
+nav.sidebar a:not([aria-current='page']):hover {
+  color: var(--pu-text);
+}
+.right-sidebar {
+  background: transparent;
+}
+
+/* ---------- type ---------- */
+h1#_top,
+.sl-markdown-content h2,
+.pu-display {
+  font-family: var(--pu-font-display);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+h1#_top {
+  color: var(--pu-text);
+}
+.sl-markdown-content h2,
+.sl-markdown-content .sl-heading-wrapper.level-h2 {
+  color: var(--pu-text);
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--pu-line);
+}
+.sl-markdown-content .sl-heading-wrapper.level-h2 > h2 {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+/* the home page hero and sections get more room than reading pages */
+:root[data-has-hero] {
+  --sl-content-width: 72rem;
+}
+.sl-markdown-content a:not(.not-content a) {
+  text-decoration-color: color-mix(in srgb, var(--pu-red-hi) 40%, transparent);
+  text-underline-offset: 0.18em;
+  transition: color 0.15s, text-decoration-color 0.15s;
+}
+.sl-markdown-content a:not(.not-content a):hover {
+  text-decoration-color: currentColor;
+}
+.content-panel + .content-panel {
+  border-top-color: var(--pu-line);
+}
+
+/* ---------- tables ---------- */
+.sl-markdown-content table.wiki-table {
+  display: table;
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid var(--pu-line);
+  border-radius: var(--pu-radius-sm);
+  overflow: hidden;
+  background: var(--pu-panel);
+  font-size: var(--sl-text-sm);
+}
+.sl-markdown-content table.wiki-table th {
+  background: var(--pu-bg-2);
+  color: var(--pu-muted);
+  font-size: var(--sl-text-2xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--pu-line);
+}
+.sl-markdown-content table.wiki-table td,
+.sl-markdown-content table.wiki-table th {
+  padding: 0.55rem 0.8rem;
+  border-inline: 0;
+}
+.sl-markdown-content table.wiki-table td {
+  border-bottom: 1px solid var(--pu-line);
+  vertical-align: middle;
+}
+.sl-markdown-content table.wiki-table tr:last-child td {
+  border-bottom: 0;
+}
+.sl-markdown-content table.wiki-table tbody tr {
+  transition: background-color 0.15s;
+}
+.sl-markdown-content table.wiki-table tbody tr:hover {
+  background: var(--pu-panel-2);
+}
+
+/* ---------- shared bits ---------- */
+.wiki-muted {
+  color: var(--pu-muted);
+}
+
+/* chips (tier, rarity, type, boss) */
+.pu-chip {
+  --c: var(--pu-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.08rem 0.5rem;
+  border: 1px solid color-mix(in srgb, var(--c) 55%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--c) 12%, transparent);
+  color: var(--c);
+  font-size: var(--sl-text-2xs);
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+/* item/block icon next to a name in text, tables and chips */
+.pu-icon {
+  display: inline-block;
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  object-fit: contain;
+  vertical-align: middle;
+}
+.pu-icon.pixel {
+  image-rendering: pixelated;
+}
+.pu-ilink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+/* buttons */
+.pu-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 1.1rem;
+  border: 1px solid var(--pu-line-2);
+  border-radius: var(--pu-radius-sm);
+  background: var(--pu-panel);
+  color: var(--pu-text);
+  font-weight: 650;
+  text-decoration: none;
+  transition: transform 0.18s var(--pu-ease), border-color 0.18s, background-color 0.18s, box-shadow 0.18s;
+}
+.pu-btn:hover {
+  border-color: var(--pu-red);
+  background: var(--pu-panel-2);
+  transform: translateY(-1px);
+}
+.pu-btn.primary {
+  border-color: var(--pu-red);
+  background: linear-gradient(180deg, #ef5a5f, #c9353b);
+  color: #fff6f6;
+  box-shadow: 0 6px 22px -8px rgba(229, 72, 77, 0.7);
+}
+.pu-btn.primary:hover {
+  box-shadow: 0 10px 28px -8px rgba(229, 72, 77, 0.85);
+}
+.pu-btn.discord:hover {
+  border-color: #6b7cff;
+}
+.pu-btn svg {
+  width: 1.15em;
+  height: 1.15em;
+}
+
+/* card grid + card (index pages, home, related) */
+.pu-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
-  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  gap: 0.85rem;
   margin: 1rem 0 2rem;
   padding: 0;
   list-style: none;
 }
-.wiki-grid > li {
-  margin: 0;
+.pu-grid.wide {
+  grid-template-columns: repeat(auto-fill, minmax(14.5rem, 1fr));
 }
-.wiki-card {
+.pu-grid.tight {
+  grid-template-columns: repeat(auto-fill, minmax(8.25rem, 1fr));
+}
+.pu-grid > li {
+  margin: 0 !important;
+}
+.pu-card {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
   height: 100%;
-  padding: 0.6rem;
-  border: 1px solid var(--sl-color-hairline);
-  border-radius: 0.5rem;
-  background: var(--sl-color-bg-nav);
-  color: var(--sl-color-text);
+  border: 1px solid var(--pu-line);
+  border-radius: var(--pu-radius);
+  background: linear-gradient(180deg, var(--pu-panel), var(--pu-bg-2));
+  color: var(--pu-text-2);
   text-decoration: none;
-  transition: border-color 0.15s;
+  overflow: hidden;
+  transition: transform 0.2s var(--pu-ease), border-color 0.2s, box-shadow 0.2s;
 }
-.wiki-card:hover {
-  border-color: var(--sl-color-accent);
+.pu-card:hover {
+  transform: translateY(-3px);
+  border-color: color-mix(in srgb, var(--accent, var(--pu-red)) 70%, transparent);
+  box-shadow: 0 14px 30px -18px color-mix(in srgb, var(--accent, var(--pu-red)) 80%, transparent);
 }
-.wiki-card__name {
-  font-weight: 600;
+.pu-card.boss {
+  --accent: var(--pu-gold);
+}
+.pu-card__art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: var(--ratio, 4 / 3);
+  background:
+    radial-gradient(closest-side, color-mix(in srgb, var(--accent, var(--pu-red)) 16%, transparent), transparent 85%),
+    var(--pu-inset);
+  border-bottom: 1px solid var(--pu-line);
+  overflow: hidden;
+}
+.pu-card__art > :is(img, .wiki-ph, picture) {
+  transition: transform 0.35s var(--pu-ease);
+}
+.pu-card:hover .pu-card__art > :is(img, picture) {
+  transform: scale(1.06);
+}
+.pu-card__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.65rem 0.75rem 0.75rem;
+}
+.pu-card__name {
+  color: var(--pu-text);
+  font-weight: 650;
   font-size: var(--sl-text-sm);
   line-height: 1.25;
 }
-.wiki-card__meta {
-  color: var(--sl-color-gray-2);
+.pu-card__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+.pu-card__stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.75rem;
+  margin-top: auto;
+  color: var(--pu-muted);
   font-size: var(--sl-text-xs);
+  font-variant-numeric: tabular-nums;
+}
+.pu-card__stats b {
+  color: var(--pu-text-2);
+  font-weight: 650;
+}
+.pu-card__blurb {
+  color: var(--pu-muted);
+  font-size: var(--sl-text-xs);
+  line-height: 1.45;
 }
 
-.wiki-muted {
-  color: var(--sl-color-gray-2);
+/* section heading inside index pages */
+.pu-section-title {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+}
+.pu-section-title .count {
+  color: var(--pu-dim);
+  font-family: var(--__sl-font);
+  font-size: var(--sl-text-sm);
+  font-weight: 500;
 }
 
-/* Tables rendered by components should not stretch full width needlessly */
-.sl-markdown-content table.wiki-table {
-  display: table;
-  width: auto;
-  min-width: 50%;
+/* fallback for pages with no prose yet */
+.pu-empty {
+  padding: 0.9rem 1rem;
+  border: 1px dashed var(--pu-line-2);
+  border-radius: var(--pu-radius-sm);
+  color: var(--pu-muted);
+  font-size: var(--sl-text-sm);
+}
+
+/* ---------- search dialog ---------- */
+site-search dialog {
+  background: var(--pu-bg-2);
+  border-color: var(--pu-line-2);
+}
+site-search button[data-open-modal] {
+  background: var(--pu-panel);
+  border-color: var(--pu-line-2);
+  transition: border-color 0.15s;
+}
+site-search button[data-open-modal]:hover {
+  border-color: var(--pu-red);
+}
+
+/* ---------- motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+  .pu-card:hover,
+  .pu-btn:hover {
+    transform: none;
+  }
+}
+
+/* mobile menu button: Starlight draws it as a white circle; keep it navy like everything else */
+button.sl-menu-button,
+:root[data-theme] button.sl-menu-button {
+  border: 1px solid var(--pu-line-2);
+  background-color: var(--pu-panel-2);
+  color: var(--pu-text);
+  box-shadow: none;
+}
+button.sl-menu-button:has(~ :popover-open) {
+  border-color: var(--pu-red);
+  background-color: var(--pu-red-lo);
+}
+
+/* asides (note / tip / caution) tuned for the navy background */
+.starlight-aside {
+  border-radius: var(--pu-radius-sm);
+  background: var(--pu-panel);
+}
+.starlight-aside--caution {
+  border-inline-start-color: var(--pu-orange);
+  background: color-mix(in srgb, var(--pu-orange) 9%, var(--pu-panel));
+}
+.starlight-aside--caution .starlight-aside__title {
+  color: #fbbf57;
 }

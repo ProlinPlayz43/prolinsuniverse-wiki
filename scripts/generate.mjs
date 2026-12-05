@@ -682,7 +682,8 @@ const blocks = blocksRaw.filter((b) => included('blocks', b.id)).map((b) => {
     foundIn: [...(chestItems[full] ?? [])],
   });
 });
-const mobs = entitiesRaw.filter((e) => included('mobs', e.id)).map(({ devNote, ...e }) => stripUndefined({ ...e, since: sinceFor(prevMobs, e.id) })); // developer comments are never published
+// developer comments, Java class names, raw attribute dumps and review notes stay private (review notes are printed below instead)
+const mobs = entitiesRaw.filter((e) => included('mobs', e.id)).map(({ devNote, className, attributesRaw, review, ...e }) => stripUndefined({ ...e, since: sinceFor(prevMobs, e.id) }));
 const biomesOut = biomes.filter((b) => included('biomes', b.id)).map((b) => stripUndefined({ ...b, since: sinceFor(prevBiomes, b.id) }));
 
 function stripUndefined(o) { return JSON.parse(JSON.stringify(o)); }

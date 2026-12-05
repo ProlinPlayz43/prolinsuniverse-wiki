@@ -4,11 +4,16 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # Rebuild when a bug report changes, so the wiki's bug list and status dots stay current.
+  # Only data from the GitHub API is used (rendered as escaped text); nothing from an issue is run.
+  issues:
+    types: [opened, edited, closed, reopened, labeled, unlabeled, deleted, transferred]
 
 permissions:
   contents: read
   pages: write
   id-token: write
+  issues: read
 
 concurrency:
   group: pages
@@ -22,6 +27,9 @@ jobs:
       - uses: withastro/action@v3
         with:
           node-version: 24
+        env:
+          # Read-only use at build time to list bug reports (src/lib/issues.ts). Never sent to the browser.
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   deploy:
     needs: build

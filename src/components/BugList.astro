@@ -1,0 +1,223 @@
+---
+// Public list of reported bugs with a status dot each. Data: src/lib/issues.ts (GitHub issues, read at build time).
+import { loadBugs, STATUS, type BugStatus } from '../lib/issues';
+import { REPO_URL } from '../lib/links';
+
+const { ok, bugs } = await loadBugs();
+const ORDER: BugStatus[] = ['new', 'working', 'fixed'];
+const counts = Object.fromEntries(ORDER.map((s) => [s, bugs.filter((b) => b.status === s).length])) as Record<BugStatus, number>;
+const date = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+---
+
+<div class="bugs not-content" id="bug-list-root">
+  <div class="legend" role="group" aria-label="Filter by status">
+    <button type="button" data-status="" aria-pressed="true">All <span>{bugs.length}</span></button>
+    {
+      ORDER.map((s) => (
+        <button type="button" data-status={s} aria-pressed="false">
+          <i class:list={['dot', s]} aria-hidden="true" />
+          {STATUS[s].label} <span>{counts[s]}</span>
+        </button>
+      ))
+    }
+  </div>
+
+  {
+    !ok ? (
+      <p class="pu-empty">
+        The bug list couldn't be loaded when this page was built. See every report <a href={`${REPO_URL}/issues?q=label%3Abug`}>on GitHub</a>.
+      </p>
+    ) : bugs.length === 0 ? (
+      <p class="pu-empty">No bugs reported yet.</p>
+    ) : (
+      <ol class="list">
+        {bugs.map((b) => (
+          <li data-bug={b.status}>
+            <span class:list={['dot', b.status]} tabindex="0" role="img" aria-label={`Status: ${STATUS[b.status].tip}`} data-tip={STATUS[b.status].tip} />
+            <a class="title" href={b.url} rel="noopener">
+              {b.title}
+            </a>
+            <span class="meta">
+              <span>#{b.number}</span>
+              {b.version && <span class="ver">v{b.version}</span>}
+              <span>{date(b.opened)}</span>
+              {b.comments > 0 && <span title={`${b.comments} comments`}>💬 {b.comments}</span>}
+            </span>
+          </li>
+        ))}
+      </ol>
+    )
+  }
+  <p class="pu-empty" data-bug-empty hidden>No reports with this status.</p>
+</div>
+
+<script>
+  const root = document.getElementById('bug-list-root');
+  if (root) {
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-status]')];
+    const rows = [...root.querySelectorAll<HTMLElement>('[data-bug]')];
+    const empty = root.querySelector<HTMLElement>('[data-bug-empty]')!;
+    buttons.forEach((btn) =>
+      btn.addEventListener('click', () => {
+        const s = btn.dataset.status;
+        buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        let shown = 0;
+        rows.forEach((r) => {
+          r.hidden = !!s && r.dataset.bug !== s;
+          if (!r.hidden) shown++;
+        });
+        empty.hidden = shown > 0 || rows.length === 0;
+      })
+    );
+  }
+</script>
+
+<style>
+  .bugs {
+    margin-top: 1rem;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 0.75rem;
+  }
+  .legend button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.3rem 0.75rem;
+    border: 1px solid var(--pu-line-2);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--pu-text-2);
+    font: inherit;
+    font-size: var(--sl-text-xs);
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.15s, background-color 0.15s;
+  }
+  .legend button span {
+    color: var(--pu-dim);
+  }
+  .legend button:hover {
+    border-color: var(--pu-red);
+  }
+  .legend button[aria-pressed='true'] {
+    border-color: var(--pu-red);
+    background: var(--pu-red-lo);
+    color: var(--pu-text);
+  }
+  .dot {
+    --c: var(--pu-red);
+    position: relative;
+    display: inline-block;
+    flex: none;
+    width: 0.8rem;
+    height: 0.8rem;
+    border-radius: 50%;
+    background: var(--c);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 25%, transparent), 0 0 12px color-mix(in srgb, var(--c) 60%, transparent);
+  }
+  i.dot {
+    width: 0.6rem;
+    height: 0.6rem;
+    box-shadow: none;
+  }
+  .dot.working {
+    --c: var(--pu-orange);
+  }
+  .dot.fixed {
+    --c: var(--pu-green);
+  }
+  /* hover / keyboard-focus tooltip */
+  .dot[data-tip]::after {
+    content: attr(data-tip);
+    position: absolute;
+    left: -0.55rem;
+    bottom: calc(100% + 0.6rem);
+    z-index: 5;
+    width: max-content;
+    max-width: 16rem;
+    padding: 0.35rem 0.6rem;
+    border: 1px solid var(--pu-line-2);
+    border-radius: 0.4rem;
+    background: #050810;
+    color: var(--pu-text);
+    font-size: var(--sl-text-xs);
+    font-weight: 600;
+    line-height: 1.3;
+    white-space: normal;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity 0.15s, transform 0.15s;
+  }
+  .dot[data-tip]:hover::after,
+  .dot[data-tip]:focus::after {
+    opacity: 1;
+    transform: none;
+  }
+  .dot:focus-visible {
+    outline-offset: 3px;
+  }
+  .list {
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--pu-line);
+    border-radius: var(--pu-radius);
+    background: var(--pu-panel);
+    list-style: none;
+  }
+  .list li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.4rem 0.9rem;
+    margin: 0;
+    padding: 0.7rem 0.9rem;
+    border-bottom: 1px solid var(--pu-line);
+    transition: background-color 0.15s;
+  }
+  .list li:last-child {
+    border-bottom: 0;
+  }
+  .list li:hover {
+    background: var(--pu-panel-2);
+  }
+  .list li[hidden] {
+    display: none;
+  }
+  .title {
+    color: var(--pu-text);
+    font-weight: 600;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+  .title:hover {
+    color: var(--pu-red-hi);
+    text-decoration: underline;
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.25rem 0.75rem;
+    color: var(--pu-muted);
+    font-size: var(--sl-text-xs);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .ver {
+    color: var(--pu-text-2);
+  }
+  @media (max-width: 40rem) {
+    .list li {
+      grid-template-columns: auto minmax(0, 1fr);
+    }
+    .meta {
+      grid-column: 2;
+      justify-content: flex-start;
+    }
+  }
+</style>
